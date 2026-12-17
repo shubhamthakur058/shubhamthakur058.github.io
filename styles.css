@@ -365,7 +365,7 @@ body {
 
 html[data-theme="light"] body {
   background-image:
-    linear-gradient(180deg, rgba(249, 248, 246, 0.8) 0%, rgba(249, 248, 246, 0.85) 50%, rgba(249, 248, 246, 0.88) 100%),
+    linear-gradient(180deg, rgba(249, 248, 246, 0.58) 0%, rgba(249, 248, 246, 0.68) 50%, rgba(249, 248, 246, 0.74) 100%),
     url("assets/bg-demo-1.jpg");
 }
 

@@ -158,7 +158,7 @@
     const applyDemoBg = () => {
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const overlay = isLight
-        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.8) 0%, rgba(249, 248, 246, 0.85) 50%, rgba(249, 248, 246, 0.88) 100%)'
+        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.58) 0%, rgba(249, 248, 246, 0.68) 50%, rgba(249, 248, 246, 0.74) 100%)'
         : 'linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%)';
       document.body.style.backgroundImage = `${overlay}, url("assets/bg-demo-${bgParam}.jpg")`;
     };
