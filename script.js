@@ -72,7 +72,19 @@
     });
   }
 
-  const spyTargets = ['top', 'about', 'projects', 'experience', 'skills', 'contact']
+  // Ensure clicking Home / brand / Back to top always scrolls smoothly to top
+  document.querySelectorAll('a[href="#top"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (sideDrawer?.classList.contains('is-open')) setDrawerOpen(false);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      document.querySelectorAll('#navLinks a, #drawerNav a').forEach((a) => {
+        a.classList.toggle('is-active', a.getAttribute('href') === '#top');
+      });
+    });
+  });
+
+  const spyTargets = ['hero', 'about', 'projects', 'experience', 'skills', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -81,9 +93,9 @@
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          const id = entry.target.id;
+          const href = entry.target.id === 'hero' ? '#top' : `#${entry.target.id}`;
           document.querySelectorAll('#navLinks a, #drawerNav a').forEach((a) => {
-            a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`);
+            a.classList.toggle('is-active', a.getAttribute('href') === href);
           });
         });
       },

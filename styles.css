@@ -40,7 +40,9 @@ html[data-theme="light"] {
   --btn-gold-text: #09090D;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -64,7 +66,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, .brand-word {
+h1,
+h2,
+h3,
+.brand-word {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
   margin: 0;
@@ -900,9 +905,17 @@ html[data-theme="light"] .terminal-bar {
   border-radius: 50%;
 }
 
-.mac-dots .red { background: #EF4444; }
-.mac-dots .gold { background: #F59E0B; }
-.mac-dots .green { background: #22C55E; }
+.mac-dots .red {
+  background: #EF4444;
+}
+
+.mac-dots .gold {
+  background: #F59E0B;
+}
+
+.mac-dots .green {
+  background: #22C55E;
+}
 
 .terminal-drawer {
   padding: 12px 16px 14px;
@@ -964,6 +977,11 @@ html[data-theme="light"] .terminal-bar {
 }
 
 /* Sections & Generic Cards */
+.section,
+.hero {
+  scroll-margin-top: 76px;
+}
+
 .section {
   position: relative;
   padding: 72px 0;
@@ -1091,7 +1109,7 @@ html[data-theme="light"] .terminal-bar {
   font-size: 0.78rem;
 }
 
-.about-card p + p {
+.about-card p+p {
   margin-top: 12px;
 }
 
@@ -1500,6 +1518,7 @@ html[data-theme="light"] .tag-row span {
 
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
+
   .hero-grid,
   .about-grid,
   .contact-grid {
@@ -1572,7 +1591,10 @@ html[data-theme="light"] .tag-row span {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
