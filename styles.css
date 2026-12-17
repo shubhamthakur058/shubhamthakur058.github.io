@@ -346,6 +346,22 @@ html[data-theme="light"] .ambient-bg {
   }
 }
 
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .side-drawer,
+  .terminal-drawer {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .duo-alert-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
 .hero {
   min-height: calc(100dvh - 68px);
   padding: 24px 0 28px;
@@ -382,7 +398,23 @@ html[data-theme="light"] body {
   gap: 18px;
 }
 
-html[data-theme="light"] .hero {
+html[data-theme="light"] @media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .side-drawer,
+  .terminal-drawer {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .duo-alert-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+.hero {
   background-image:
     linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.94) 75%, var(--bg) 100%),
     url("assets/hero-bg.jpg");
@@ -659,6 +691,22 @@ html[data-theme="light"] .hero {
 @media (prefers-reduced-motion: reduce) {
   .duo-depth-card.is-active::after {
     animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .side-drawer,
+  .terminal-drawer {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .duo-alert-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
