@@ -393,9 +393,9 @@
       let scale = 1;
       let op = 1;
       if (offset < 0) {
-        // Stack completed stages directly on top of each other on the left, crisp with no blur/dim
-        tx = -226;
-        scale = 0.96;
+        // Staggered stack on the left with full crisp opacity
+        tx = -220 + (offset + 1) * 34;
+        scale = Math.max(0.8, 0.9 - Math.abs(offset) * 0.03);
         op = 1;
       } else if (offset > 0) {
         tx = offset * 226;
