@@ -146,6 +146,11 @@
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-drawer-action');
         setDrawerOpen(false);
+        if (lenisInstance) {
+          lenisInstance.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
         if (action === 'deploy') document.getElementById('deployBtn')?.click();
         if (action === 'incident') document.getElementById('simulateIncidentBtn')?.click();
       });
