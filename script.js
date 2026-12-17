@@ -345,41 +345,6 @@
     });
   });
 
-  if (duoSectionEl && !prefersReducedMotion) {
-    let duoInView = false;
-    let duoScrollTick = false;
-
-    const updateDuoFromScroll = () => {
-      duoScrollTick = false;
-      if (!duoInView || window.innerWidth < 768 || performance.now() < duoManualLockUntil) return;
-      const r = duoSectionEl.getBoundingClientRect();
-      const vh = window.innerHeight || 768;
-      // Map section position across viewport cleanly without scroll-jacking
-      const progress = Math.max(0, Math.min(1, (vh * 0.72 - r.top) / (vh * 0.65 + r.height * 0.35)));
-      const targetIdx = Math.min(5, Math.floor(progress * 6));
-      if (targetIdx !== activeDuoIdx) selectDuoStage(targetIdx, false);
-    };
-
-    if ('IntersectionObserver' in window) {
-      const duoObs = new IntersectionObserver((entries) => {
-        duoInView = Boolean(entries[0]?.isIntersecting);
-      });
-      duoObs.observe(duoSectionEl);
-    } else {
-      duoInView = true;
-    }
-
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!duoInView || duoScrollTick) return;
-        duoScrollTick = true;
-        requestAnimationFrame(updateDuoFromScroll);
-      },
-      { passive: true }
-    );
-  }
-
   /* -------------------------------------------------------------
      6. Skills Category Filter
   ------------------------------------------------------------- */
