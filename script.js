@@ -1777,6 +1777,23 @@
         worldGroup.rotation.y = -0.05;
         scene.add(worldGroup);
 
+        const cpGroup = new THREE.Group();
+        const netGroup = new THREE.Group();
+        const workersGroup = new THREE.Group();
+        worldGroup.add(cpGroup, netGroup, workersGroup);
+
+        let activeK8sLayer = 'all';
+        const k8sLayerPills = Array.from(document.querySelectorAll('[data-k8s-layer]'));
+        const setK8sLayerMode = (layer) => {
+          activeK8sLayer = activeK8sLayer === layer && layer !== 'all' ? 'all' : layer;
+          k8sLayerPills.forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-k8s-layer') === activeK8sLayer);
+          });
+        };
+        k8sLayerPills.forEach((btn) => {
+          btn.addEventListener('click', () => setK8sLayerMode(btn.getAttribute('data-k8s-layer') || 'all'));
+        });
+
         const interactiveNodes = [];
         function registerNode(mesh, awsKey, labelText) {
           mesh.userData.awsKey = awsKey;
@@ -2166,6 +2183,9 @@
           waveT += dt;
 
           worldGroup.rotation.y += (rotY - worldGroup.rotation.y) * 0.1;
+          cpGroup.position.y += ((activeK8sLayer === 'cp' ? 0.95 : 0) - cpGroup.position.y) * 0.12;
+          netGroup.position.y += ((activeK8sLayer === 'net' ? 0.95 : 0) - netGroup.position.y) * 0.12;
+          workersGroup.position.y += ((activeK8sLayer === 'workers' ? 0.95 : 0) - workersGroup.position.y) * 0.12;
           worldGroup.rotation.x += (rotX - worldGroup.rotation.x) * 0.1;
 
           // Smooth Explode Layer offsets
@@ -2315,6 +2335,23 @@
         worldGroup.rotation.y = -0.05;
         scene.add(worldGroup);
 
+        const cpGroup = new THREE.Group();
+        const netGroup = new THREE.Group();
+        const workersGroup = new THREE.Group();
+        worldGroup.add(cpGroup, netGroup, workersGroup);
+
+        let activeK8sLayer = 'all';
+        const k8sLayerPills = Array.from(document.querySelectorAll('[data-k8s-layer]'));
+        const setK8sLayerMode = (layer) => {
+          activeK8sLayer = activeK8sLayer === layer && layer !== 'all' ? 'all' : layer;
+          k8sLayerPills.forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-k8s-layer') === activeK8sLayer);
+          });
+        };
+        k8sLayerPills.forEach((btn) => {
+          btn.addEventListener('click', () => setK8sLayerMode(btn.getAttribute('data-k8s-layer') || 'all'));
+        });
+
         const interactive = [];
         const tag = (mesh, k8sKey, title) => {
           mesh.userData.k8sKey = k8sKey;
@@ -2345,7 +2382,7 @@
         cpMesh.position.set(0, 0.35, -2.0);
         cpMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.84, 0.46, 0.94)), new THREE.LineBasicMaterial({ color: cGold() })));
         tag(cpMesh, 'control-plane', 'Control Plane (API Server · Scheduler · etcd)');
-        worldGroup.add(cpMesh);
+        cpGroup.add(cpMesh);
 
         // Row 2: Ingress, Service, Deployment + HPA
         const makeNetNode = (x, key, title, borderHex) => {
@@ -2356,7 +2393,7 @@
           m.position.set(x, 0.34, -0.45);
           m.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.93, 0.44, 0.78)), new THREE.LineBasicMaterial({ color: borderHex })));
           tag(m, key, title);
-          worldGroup.add(m);
+          netGroup.add(m);
           return m;
         };
         makeNetNode(-2.6, 'ingress', 'Ingress Controller (TLS Routing)', cGold());
@@ -2372,7 +2409,7 @@
           worker.position.set(nx, 0.04, 1.55);
           worker.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.84, 0.18, 2.04)), new THREE.LineBasicMaterial({ color: cSilver(), transparent: true, opacity: 0.45 })));
           tag(worker, 'worker', idx === 0 ? 'Worker Node 01 (kubelet + containerd)' : 'Worker Node 02 (kubelet + containerd)');
-          worldGroup.add(worker);
+          workersGroup.add(worker);
         });
 
         const makePod = (px, pz, label, capColor) => {
@@ -2388,7 +2425,7 @@
           cap.position.y = 0.33;
           pod.add(cap);
           tag(pod, 'pod', label);
-          worldGroup.add(pod);
+          workersGroup.add(pod);
           return pod;
         };
         makePod(-3.0, 1.55, 'Pod: React Web', cOk());
@@ -2554,6 +2591,9 @@
           waveT += dt;
 
           worldGroup.rotation.y += (rotY - worldGroup.rotation.y) * 0.1;
+          cpGroup.position.y += ((activeK8sLayer === 'cp' ? 0.95 : 0) - cpGroup.position.y) * 0.12;
+          netGroup.position.y += ((activeK8sLayer === 'net' ? 0.95 : 0) - netGroup.position.y) * 0.12;
+          workersGroup.position.y += ((activeK8sLayer === 'workers' ? 0.95 : 0) - workersGroup.position.y) * 0.12;
           const u1 = Math.max(0.001, Math.min(0.999, (waveT * 0.25) % 1));
           const u2 = Math.max(0.001, Math.min(0.999, (waveT * 0.25 + 0.5) % 1));
           pkt1.position.copy(flowCurve.getPointAt(u1));

@@ -730,6 +730,19 @@
         </div>
 
         <div class="arch-panel card" id="archK8sPanel" hidden>
+          <div class="aws-toolbar">
+            <div class="aws-toolbar-actions">
+              <span class="mono muted aws-layer-hint">Interactive Three-Tier Cluster · Drag to rotate</span>
+            </div>
+            <div class="aws-layer-pills" aria-label="Explode Kubernetes layers">
+              <span class="mono muted aws-layer-hint">Click layer to explode:</span>
+              <button type="button" class="filter-pill is-active" data-k8s-layer="all">All</button>
+              <button type="button" class="filter-pill" data-k8s-layer="cp">Control Plane</button>
+              <button type="button" class="filter-pill" data-k8s-layer="net">Ingress &amp; Services</button>
+              <button type="button" class="filter-pill" data-k8s-layer="workers">Worker Nodes</button>
+            </div>
+          </div>
+
           <div class="arch-layout">
             <div class="aws-stage-col">
               <!-- 3D Three.js Kubernetes Cluster Stage (Desktop WebGL) -->
@@ -1029,7 +1042,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
 </body>
 
 </html>
