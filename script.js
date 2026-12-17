@@ -99,7 +99,7 @@
     htmlEl.setAttribute('data-theme', next);
     localStorage.setItem('st-v2-theme', next);
     if (themeIcon) themeIcon.textContent = next === 'light' ? '☾' : '☀';
-    if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#FAFAF9' : '#09090D');
+    if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#F9F8F6' : '#080808');
     if (sceneApi) sceneApi.setTheme(next);
     if (aws3dApi) aws3dApi.setTheme(next);
     if (waveApi) waveApi.setTheme(next);
@@ -152,15 +152,58 @@
     });
   }
 
+  // Lenis smooth scroll (desktop fine-pointer only, disabled on touch & reduced motion)
+  let lenisInstance = null;
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (typeof window.Lenis !== 'undefined' && !prefersReducedMotion && isDesktopPointer) {
+    lenisInstance = new window.Lenis({
+      lerp: 0.08,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+    });
+    if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      lenisInstance.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      function lenisRaf(time) {
+        lenisInstance.raf(time);
+        requestAnimationFrame(lenisRaf);
+      }
+      requestAnimationFrame(lenisRaf);
+    }
+  }
+
   // Ensure clicking Home / brand / Back to top always scrolls smoothly to top
   document.querySelectorAll('a[href="#top"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       e.preventDefault();
       if (sideDrawer?.classList.contains('is-open')) setDrawerOpen(false);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      if (lenisInstance) {
+        lenisInstance.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
       document.querySelectorAll('#navLinks a, #drawerNav a').forEach((a) => {
         a.classList.toggle('is-active', a.getAttribute('href') === '#top');
       });
+    });
+  });
+
+  // Route section hash links through Lenis when active so scroll-margin offset is respected
+  document.querySelectorAll('a[href^="#"]:not([href="#top"])').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      const targetEl = document.querySelector(hash);
+      if (!targetEl) return;
+      if (lenisInstance) {
+        e.preventDefault();
+        lenisInstance.scrollTo(targetEl, { offset: -68 });
+      }
     });
   });
 
@@ -517,26 +560,276 @@
   bindInspector('data-k8s', K8S_DETAILS, { badge: 'k8sInfoBadge', title: 'k8sInfoTitle', desc: 'k8sInfoDesc', meta: 'k8sInfoMeta' });
 
   /* -------------------------------------------------------------
-     6c. Scroll Reveal & Subtle 3D Card Tilt (prefers-reduced-motion safe)
+     6c. Scroll Animations (GSAP 3.12.5 + ScrollTrigger) & Card Hover
   ------------------------------------------------------------- */
-  const revealEls = document.querySelectorAll('.reveal');
-  if (revealEls.length) {
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      revealEls.forEach((el) => el.classList.add('is-revealed'));
-    } else {
-      const revealObs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-revealed');
-            revealObs.unobserve(entry.target);
-          });
+  function initScrollAnimations() {
+    if (prefersReducedMotion) return;
+    if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const isMobileViewport = window.innerWidth < 768;
+
+    function animateBatch(selector, vars = {}) {
+      const els = gsap.utils.toArray(selector);
+      if (!els.length) return;
+      gsap.from(els, {
+        y: vars.y ?? 22,
+        opacity: 0,
+        duration: vars.duration ?? 0.55,
+        stagger: vars.stagger ?? 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: vars.trigger || els[0],
+          start: 'top 86%',
+          once: true,
         },
-        { threshold: 0.12 }
-      );
-      revealEls.forEach((el) => revealObs.observe(el));
+      });
     }
+
+    // Everywhere Else: soft fade & slide-up with small stagger
+    animateBatch('.pillar-grid .pillar-card', { stagger: 0.07 });
+    animateBatch('#about .about-portrait-card, #about .about-card', { trigger: '#about .about-grid', stagger: 0.1 });
+    animateBatch('.featured-duo', { trigger: '.featured-duo', duration: 0.6 });
+    animateBatch('#infrastructure .arch-panel', { trigger: '#infrastructure .arch-panel', duration: 0.55 });
+    animateBatch('#skillsGrid .skill-card', { trigger: '#skillsGrid', stagger: 0.07 });
+    animateBatch('#certifications .card', { trigger: '#certifications', stagger: 0.1 });
+    animateBatch('#contact .contact-row, #contact .contact-form', { trigger: '#contact .contact-grid', stagger: 0.08 });
+
+    // Skill tags pop in sequentially
+    const skillTags = gsap.utils.toArray('#skillsGrid .tag-row span');
+    if (skillTags.length) {
+      gsap.from(skillTags, {
+        scale: 0.85,
+        opacity: 0,
+        duration: 0.4,
+        stagger: isMobileViewport ? 0.015 : 0.025,
+        ease: 'back.out(1.4)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#skillsGrid',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }
+
+    // Metric numbers count up once and always end on exact original text
+    const metricEls = gsap.utils.toArray('#about .metrics-inline strong');
+    if (metricEls.length) {
+      metricEls.forEach((el) => {
+        const originalText = el.textContent.trim();
+        const match = originalText.match(/^(\d+)(.*)$/);
+        if (!match) return;
+        const targetNum = parseInt(match[1], 10);
+        const suffix = match[2] || '';
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: targetNum,
+          duration: 0.75,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#about .metrics-inline',
+            start: 'top 90%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.val)}${suffix}`;
+          },
+          onComplete: () => {
+            el.textContent = originalText;
+          },
+        });
+      });
+    }
+
+    // Big Moment 1: Projects sticky stacking deck (>= 768px + fits within viewport)
+    const projectsGrid = document.querySelector('.projects-grid');
+    const projectCards = gsap.utils.toArray('.projects-grid .project-card');
+    if (projectsGrid && projectCards.length) {
+      let useDeck = !isMobileViewport;
+      if (useDeck) {
+        projectsGrid.classList.add('is-deck');
+        const availableH = window.innerHeight - 130;
+        const maxCardH = Math.max(...projectCards.map((c) => c.offsetHeight));
+        if (maxCardH > availableH) {
+          useDeck = false;
+          projectsGrid.classList.remove('is-deck');
+        }
+      }
+
+      if (useDeck) {
+        projectCards.forEach((card, idx) => {
+          const nextCard = projectCards[idx + 1];
+          if (!nextCard) return;
+          gsap.to(card, {
+            scale: 0.94,
+            opacity: 0.58,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextCard,
+              start: 'top 80%',
+              end: 'top 140px',
+              scrub: true,
+            },
+          });
+        });
+      } else {
+        gsap.from(projectCards, {
+          y: 24,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: projectsGrid,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+    }
+
+    // Big Moment 2: Experience timeline line draw + alternating 3D card swing
+    const timeline = document.querySelector('#experience .timeline');
+    const timelineLine = timeline?.querySelector('.timeline-line');
+    const expItems = gsap.utils.toArray('#experience .exp-item');
+    if (timeline && timelineLine) {
+      timeline.classList.add('has-gsap');
+      gsap.from(timelineLine, {
+        scaleY: 0,
+        duration: 0.75,
+        ease: 'power2.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: timeline,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    }
+    if (expItems.length) {
+      expItems.forEach((item, idx) => {
+        if (isMobileViewport) {
+          gsap.from(item, {
+            y: 20,
+            opacity: 0,
+            duration: 0.5,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 86%',
+              once: true,
+            },
+          });
+        } else {
+          const fromLeft = idx % 2 === 0;
+          gsap.from(item, {
+            x: fromLeft ? -36 : 36,
+            rotationY: fromLeft ? -6 : 6,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 85%',
+              once: true,
+            },
+          });
+        }
+      });
+    }
+
+    // Big Moment 3: Section heading word-by-word mask reveals (desktop), simple fade-up (mobile)
+    const sectionHeadings = gsap.utils.toArray('main section h2');
+    sectionHeadings.forEach((heading) => {
+      if (isMobileViewport) {
+        gsap.from(heading, {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+        return;
+      }
+
+      const fullText = heading.textContent.replace(/\s+/g, ' ').trim();
+      if (!fullText) return;
+      heading.setAttribute('aria-label', fullText);
+
+      const frag = document.createDocumentFragment();
+      const wrapWord = (word) => {
+        const mask = document.createElement('span');
+        mask.className = 'word-mask';
+        mask.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('span');
+        inner.className = 'word-inner';
+        inner.textContent = word;
+        mask.appendChild(inner);
+        return mask;
+      };
+
+      Array.from(heading.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              frag.appendChild(wrapWord(part));
+            }
+          });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const clone = node.cloneNode(false);
+          clone.setAttribute('aria-hidden', 'true');
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              clone.appendChild(document.createTextNode(part));
+            } else {
+              clone.appendChild(wrapWord(part));
+            }
+          });
+          frag.appendChild(clone);
+        }
+      });
+
+      heading.textContent = '';
+      heading.appendChild(frag);
+
+      const wordInners = heading.querySelectorAll('.word-inner');
+      if (wordInners.length) {
+        gsap.from(wordInners, {
+          yPercent: 110,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.055,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      }
+    });
+
+    ScrollTrigger.refresh();
   }
+
+  initScrollAnimations();
 
   if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelectorAll('.tilt-card').forEach((card) => {
@@ -557,12 +850,16 @@
         card.style.setProperty('--py', `${py}px`);
         card.style.setProperty('--dx', `${sx}px`);
         card.style.setProperty('--dy', `${sy}px`);
-        card.style.transform = 'translate3d(0, -4px, 0)';
-        card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(245, 158, 11, 0.42)`;
+        if (!card.closest('.projects-grid.is-deck')) {
+          card.style.transform = 'translate3d(0, -4px, 0)';
+        }
+        card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(215, 172, 97, 0.42)`;
       });
       card.addEventListener('pointerleave', () => {
         card.classList.remove('is-tilting');
-        card.style.transform = '';
+        if (!card.closest('.projects-grid.is-deck')) {
+          card.style.transform = '';
+        }
         card.style.boxShadow = '';
       });
     });
@@ -643,7 +940,7 @@
           const isGoldDot = (c + r) % 3 !== 0;
           const alpha = (isLight ? 0.22 : 0.42) * (0.35 + rowRatio * 0.65);
           ctx.fillStyle = isGoldDot
-            ? `rgba(245, 158, 11, ${alpha})`
+            ? `rgba(215, 172, 97, ${alpha})`
             : `rgba(192, 192, 192, ${alpha * 0.72})`;
           const rad = isGoldDot ? 1.55 : 1.2;
           ctx.beginPath();
@@ -897,7 +1194,7 @@
         if (modeLabel) modeLabel.textContent = isMobile ? 'Three.js 3D (Lite)' : 'Three.js 3D';
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(state.isLight ? 0xece9e2 : 0x09090d, 0.036);
+        scene.fog = new THREE.FogExp2(state.isLight ? 0xece9e2 : 0x080808, 0.036);
 
         const width = mount.clientWidth || 560;
         const height = mount.clientHeight || 332;
@@ -966,9 +1263,9 @@
         const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.6);
         keyLight.position.set(5, 10, 7);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.95);
+        const rimLight = new THREE.DirectionalLight(0xd7ac61, 0.95);
         rimLight.position.set(-6, 5, -5);
-        const clusterLight = new THREE.PointLight(0xf59e0b, 1.8, 12);
+        const clusterLight = new THREE.PointLight(0xd7ac61, 1.8, 12);
         clusterLight.position.set(1.1, 2.2, 0.5);
         const silverFill = new THREE.PointLight(0xe2e8f0, 1.5, 16);
         silverFill.position.set(-3.5, 2.6, 3.2);
@@ -1005,7 +1302,7 @@
             ctx.lineTo(46, -54);
             ctx.lineTo(15, -38);
             ctx.fill();
-            ctx.fillStyle = '#14141B';
+            ctx.fillStyle = '#1A1A1A';
             ctx.beginPath();
             ctx.ellipse(0, 6, 34, 24, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -1023,7 +1320,7 @@
             ctx.bezierCurveTo(-4, -40, -64, -40, -64, 0);
             ctx.bezierCurveTo(-64, 40, -4, 40, 0, 0);
             ctx.stroke();
-            ctx.strokeStyle = '#F59E0B';
+            ctx.strokeStyle = '#D7AC61';
             ctx.beginPath();
             ctx.bezierCurveTo(4, -40, 64, -40, 64, 0);
             ctx.bezierCurveTo(64, 40, 4, 40, 0, 0);
@@ -1036,7 +1333,7 @@
             ctx.beginPath();
             ctx.arc(0, 0, 48, 0.3, Math.PI * 1.85);
             ctx.stroke();
-            ctx.strokeStyle = '#F59E0B';
+            ctx.strokeStyle = '#D7AC61';
             ctx.beginPath();
             ctx.arc(4, 2, 26, 0.8, Math.PI * 2.1);
             ctx.stroke();
@@ -1091,7 +1388,7 @@
         worldGroup.add(baseMesh);
 
         const rimGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(10.86, 0.38, 4.86));
-        const rimMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.92 });
+        const rimMat = new THREE.LineBasicMaterial({ color: 0xd7ac61, transparent: true, opacity: 0.92 });
         const rimMesh = new THREE.LineSegments(rimGeo, rimMat);
         rimMesh.position.y = -0.3;
         worldGroup.add(rimMesh);
@@ -1102,9 +1399,9 @@
         auraCanvas.height = 256;
         const aCtx = auraCanvas.getContext('2d');
         const grad = aCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
-        grad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
-        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.07)');
-        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        grad.addColorStop(0, 'rgba(215, 172, 97, 0.22)');
+        grad.addColorStop(0.55, 'rgba(215, 172, 97, 0.07)');
+        grad.addColorStop(1, 'rgba(215, 172, 97, 0)');
         aCtx.fillStyle = grad;
         aCtx.fillRect(0, 0, 256, 256);
         const auraMesh = new THREE.Mesh(
@@ -1116,7 +1413,7 @@
         worldGroup.add(auraMesh);
 
         // Soft Glowing Floor Grid under Platform
-        const gridHelper = new THREE.GridHelper(18, 22, 0xf59e0b, 0x33384a);
+        const gridHelper = new THREE.GridHelper(18, 22, 0xd7ac61, 0x33384a);
         gridHelper.position.y = -0.52;
         gridHelper.material.transparent = true;
         gridHelper.material.opacity = 0.42;
@@ -1157,7 +1454,7 @@
           pad.add(
             new THREE.LineSegments(
               new THREE.EdgesGeometry(padGeo),
-              new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.5 })
+              new THREE.LineBasicMaterial({ color: 0xd7ac61, transparent: true, opacity: 0.5 })
             )
           );
           pad.position.y = -0.7;
@@ -1186,8 +1483,8 @@
         const goldRingMesh = new THREE.Mesh(
           new THREE.TorusGeometry(1.74, 0.04, 16, 64),
           new THREE.MeshStandardMaterial({
-            color: 0xf59e0b,
-            emissive: 0xf59e0b,
+            color: 0xd7ac61,
+            emissive: 0xd7ac61,
             emissiveIntensity: 0.65,
             roughness: 0.25,
           })
@@ -1235,7 +1532,7 @@
 
         const podAuth = createPodTower(-0.78, 0.35, 0.92, 'Pod: auth-service (Healthy)', 0x60a5fa);
         const podApi = createPodTower(0.0, -0.35, 1.12, 'Pod: api-gateway (Healthy)', 0x60a5fa);
-        const podCanary = createPodTower(0.82, 0.32, 0.9, 'Pod: v2-canary (Deploy Target)', 0xf59e0b);
+        const podCanary = createPodTower(0.82, 0.32, 0.9, 'Pod: v2-canary (Deploy Target)', 0xd7ac61);
         podCanary.group.scale.y = 0.4;
 
         // Floating Blue Kubernetes Helm Emblem
@@ -1249,11 +1546,11 @@
         const droneGroup = new THREE.Group();
         const droneBody = new THREE.Mesh(
           new THREE.OctahedronGeometry(0.24, 0),
-          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.0 })
+          new THREE.MeshStandardMaterial({ color: 0xd7ac61, emissive: 0xd7ac61, emissiveIntensity: 1.0 })
         );
         const droneHalo = new THREE.Mesh(
           new THREE.TorusGeometry(0.36, 0.025, 10, 32),
-          new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd7ac61, emissiveIntensity: 0.9 })
         );
         droneHalo.rotation.x = Math.PI / 2;
         droneGroup.add(droneBody, droneHalo);
@@ -1276,8 +1573,8 @@
         ]);
         const tubeGeo = new THREE.TubeGeometry(pipelineCurve, 48, 0.032, 8, false);
         const tubeMat = new THREE.MeshStandardMaterial({
-          color: 0xf59e0b,
-          emissive: 0xf59e0b,
+          color: 0xd7ac61,
+          emissive: 0xd7ac61,
           emissiveIntensity: 0.65,
           transparent: true,
           opacity: 0.72,
@@ -1287,7 +1584,7 @@
         const ambientPackets = [0.08, 0.42, 0.74].map((offset) => {
           const p = new THREE.Mesh(
             new THREE.SphereGeometry(0.085, 12, 12),
-            new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.4 })
+            new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd7ac61, emissiveIntensity: 1.4 })
           );
           worldGroup.add(p);
           return { mesh: p, offset };
@@ -1295,7 +1592,7 @@
 
         const deployPacket = new THREE.Mesh(
           new THREE.SphereGeometry(0.14, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf59e0b, emissiveIntensity: 1.7 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xd7ac61, emissiveIntensity: 1.7 })
         );
         deployPacket.visible = false;
         worldGroup.add(deployPacket);
@@ -1521,7 +1818,7 @@
           setTheme(nextTheme) {
             state.isLight = nextTheme === 'light';
             useBloom = !isMobile && !state.isLight;
-            scene.fog.color.setHex(state.isLight ? 0xece9e2 : 0x09090d);
+            scene.fog.color.setHex(state.isLight ? 0xece9e2 : 0x080808);
             gridHelper.material.opacity = state.isLight ? 0.14 : 0.25;
           },
         };
@@ -1801,9 +2098,9 @@
           interactiveNodes.push(mesh);
         }
 
-        const cGold = () => readCssHex('--gold', 0xf59e0b);
-        const cCard = () => readCssHex('--card', 0x14141b);
-        const cBg = () => readCssHex('--bg', 0x09090d);
+        const cGold = () => readCssHex('--gold', 0xd7ac61);
+        const cCard = () => readCssHex('--card', 0x1a1a1a);
+        const cBg = () => readCssHex('--bg', 0x080808);
         const cSilver = () => readCssHex('--silver', 0xc0c0c0);
         const cOk = () => readCssHex('--ok', 0x22c55e);
         const cDanger = () => readCssHex('--danger', 0xef4444);
@@ -2327,7 +2624,7 @@
         const ambient = new THREE.AmbientLight(0xffffff, 1.15);
         const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.65);
         keyLight.position.set(5, 10, 6);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.9);
+        const rimLight = new THREE.DirectionalLight(0xd7ac61, 0.9);
         rimLight.position.set(-5, 5, -4);
         scene.add(ambient, keyLight, rimLight);
 
@@ -2359,9 +2656,9 @@
           interactive.push(mesh);
         };
 
-        const cGold = () => readHex('--gold', 0xf59e0b);
-        const cCard = () => readHex('--card', 0x14141b);
-        const cBg = () => readHex('--bg', 0x09090d);
+        const cGold = () => readHex('--gold', 0xd7ac61);
+        const cCard = () => readHex('--card', 0x1a1a1a);
+        const cBg = () => readHex('--bg', 0x080808);
         const cSilver = () => readHex('--silver', 0xc0c0c0);
         const cOk = () => readHex('--ok', 0x22c55e);
 
