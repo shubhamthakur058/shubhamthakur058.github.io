@@ -782,8 +782,35 @@
       });
     }
     if (expItems.length) {
-      expItems.forEach((item, idx) => {
-        if (isMobileViewport) {
+      let useExpDeck = !isMobileViewport && timeline;
+      if (useExpDeck) {
+        timeline.classList.add('is-deck');
+        const availableH = window.innerHeight - 130;
+        const maxExpH = Math.max(...expItems.map((c) => c.offsetHeight));
+        if (maxExpH > availableH) {
+          useExpDeck = false;
+          timeline.classList.remove('is-deck');
+        }
+      }
+
+      if (useExpDeck) {
+        expItems.forEach((item, idx) => {
+          const nextItem = expItems[idx + 1];
+          if (!nextItem) return;
+          gsap.to(item, {
+            scale: 0.94,
+            opacity: 0.58,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextItem,
+              start: 'top 80%',
+              end: 'top 140px',
+              scrub: true,
+            },
+          });
+        });
+      } else {
+        expItems.forEach((item) => {
           gsap.from(item, {
             y: 20,
             opacity: 0,
@@ -796,23 +823,8 @@
               once: true,
             },
           });
-        } else {
-          const fromLeft = idx % 2 === 0;
-          gsap.from(item, {
-            x: fromLeft ? -36 : 36,
-            rotationY: fromLeft ? -6 : 6,
-            opacity: 0,
-            duration: 0.65,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 85%',
-              once: true,
-            },
-          });
-        }
-      });
+        });
+      }
     }
 
     // Big Moment 3: Section heading word-by-word mask reveals (desktop), simple fade-up (mobile)
