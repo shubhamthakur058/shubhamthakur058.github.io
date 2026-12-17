@@ -396,15 +396,7 @@
     }
   }
 
-  if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.tilt-card').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-      });
-    });
-  }
+  /* Subtle card hover handled cleanly via CSS without subpixel transform blur */
 
   /* -------------------------------------------------------------
      7. Contact Copy & Form Handler
@@ -1091,46 +1083,17 @@
           });
         }
 
-        // Mouse Parallax + Drag-to-Orbit + Raycast Tooltip
+        // Mouse Parallax + Raycast Tooltip
         let targetRotY = -0.08;
         let targetRotX = 0.03;
-        let isDragging3d = false;
-        let dragStartX = 0;
-        let dragBaseRotY = -0.08;
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
-
-        // Add subtle 3D orbital halo & corner hardware pillars for depth
-        const orbitHalo = new THREE.Mesh(
-          new THREE.TorusGeometry(2.1, 0.018, 12, 72),
-          new THREE.MeshStandardMaterial({ color: 0xc0c0c0, emissive: 0xf59e0b, emissiveIntensity: 0.45, transparent: true, opacity: 0.65 })
-        );
-        orbitHalo.rotation.x = Math.PI / 2.25;
-        orbitHalo.position.y = 0.9;
-        k8sGroup.add(orbitHalo);
-
-        mount.style.cursor = 'grab';
-        mount.addEventListener('pointerdown', (e) => {
-          isDragging3d = true;
-          dragStartX = e.clientX;
-          dragBaseRotY = targetRotY;
-          mount.style.cursor = 'grabbing';
-        });
-        window.addEventListener('pointerup', () => {
-          if (!isDragging3d) return;
-          isDragging3d = false;
-          mount.style.cursor = 'grab';
-        });
 
         mount.addEventListener('pointermove', (e) => {
           const rect = mount.getBoundingClientRect();
           const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
           const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-          if (isDragging3d) {
-            targetRotY = Math.max(-0.85, Math.min(0.75, dragBaseRotY + (e.clientX - dragStartX) * 0.006));
-          } else {
-            targetRotY = -0.08 + nx * 0.14;
-          }
+          targetRotY = -0.08 + nx * 0.14;
           targetRotX = 0.03 - ny * 0.06;
 
           if (!isMobile && tooltip) {
@@ -1225,7 +1188,6 @@
           worldGroup.rotation.x += (targetRotX - worldGroup.rotation.x) * 0.07;
           k8sBadge.position.y = 1.95 + Math.sin(waveT * 2.1) * 0.08;
           k8sBadge.rotation.y = Math.sin(waveT * 0.8) * 0.25;
-          orbitHalo.rotation.z = waveT * 0.35;
           monitorGroup.rotation.y = Math.sin(waveT * 0.6) * 0.04;
 
           // Ambient data packets
