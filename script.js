@@ -517,26 +517,95 @@
   bindInspector('data-k8s', K8S_DETAILS, { badge: 'k8sInfoBadge', title: 'k8sInfoTitle', desc: 'k8sInfoDesc', meta: 'k8sInfoMeta' });
 
   /* -------------------------------------------------------------
-     6c. Scroll Reveal & Subtle 3D Card Tilt (prefers-reduced-motion safe)
+     6c. Scroll Animations (GSAP 3.12.5 + ScrollTrigger) & Card Hover
   ------------------------------------------------------------- */
-  const revealEls = document.querySelectorAll('.reveal');
-  if (revealEls.length) {
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      revealEls.forEach((el) => el.classList.add('is-revealed'));
-    } else {
-      const revealObs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-revealed');
-            revealObs.unobserve(entry.target);
-          });
+  function initScrollAnimations() {
+    if (prefersReducedMotion) return;
+    if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const isMobileViewport = window.innerWidth < 768;
+
+    function animateBatch(selector, vars = {}) {
+      const els = gsap.utils.toArray(selector);
+      if (!els.length) return;
+      gsap.from(els, {
+        y: vars.y ?? 22,
+        opacity: 0,
+        duration: vars.duration ?? 0.55,
+        stagger: vars.stagger ?? 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: vars.trigger || els[0],
+          start: 'top 86%',
+          once: true,
         },
-        { threshold: 0.12 }
-      );
-      revealEls.forEach((el) => revealObs.observe(el));
+      });
     }
+
+    // Everywhere Else: soft fade & slide-up with small stagger
+    animateBatch('.pillar-grid .pillar-card', { stagger: 0.07 });
+    animateBatch('#about .about-portrait-card, #about .about-card', { trigger: '#about .about-grid', stagger: 0.1 });
+    animateBatch('.featured-duo', { trigger: '.featured-duo', duration: 0.6 });
+    animateBatch('#infrastructure .arch-panel', { trigger: '#infrastructure .arch-panel', duration: 0.55 });
+    animateBatch('#skillsGrid .skill-card', { trigger: '#skillsGrid', stagger: 0.07 });
+    animateBatch('#certifications .card', { trigger: '#certifications', stagger: 0.1 });
+    animateBatch('#contact .contact-row, #contact .contact-form', { trigger: '#contact .contact-grid', stagger: 0.08 });
+
+    // Skill tags pop in sequentially
+    const skillTags = gsap.utils.toArray('#skillsGrid .tag-row span');
+    if (skillTags.length) {
+      gsap.from(skillTags, {
+        scale: 0.85,
+        opacity: 0,
+        duration: 0.4,
+        stagger: isMobileViewport ? 0.015 : 0.025,
+        ease: 'back.out(1.4)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#skillsGrid',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }
+
+    // Metric numbers count up once and always end on exact original text
+    const metricEls = gsap.utils.toArray('#about .metrics-inline strong');
+    if (metricEls.length) {
+      metricEls.forEach((el) => {
+        const originalText = el.textContent.trim();
+        const match = originalText.match(/^(\d+)(.*)$/);
+        if (!match) return;
+        const targetNum = parseInt(match[1], 10);
+        const suffix = match[2] || '';
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: targetNum,
+          duration: 0.75,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#about .metrics-inline',
+            start: 'top 90%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.val)}${suffix}`;
+          },
+          onComplete: () => {
+            el.textContent = originalText;
+          },
+        });
+      });
+    }
+
+    ScrollTrigger.refresh();
   }
+
+  initScrollAnimations();
 
   if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelectorAll('.tilt-card').forEach((card) => {

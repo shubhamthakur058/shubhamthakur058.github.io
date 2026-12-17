@@ -818,14 +818,18 @@ html[data-theme="light"] .stage-canvas-box {
 }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.48s ease, transform 0.48s ease;
+  opacity: 1;
+  transform: none;
 }
 
-.reveal.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.word-inner {
+  display: inline-block;
 }
 
 /* Stage Telemetry Strip */
@@ -1074,7 +1078,7 @@ html[data-theme="light"] .terminal-bar {
 .section,
 .hero,
 #certifications {
-  scroll-margin-top: 38px;
+  scroll-margin-top: 68px;
 }
 
 .section {
