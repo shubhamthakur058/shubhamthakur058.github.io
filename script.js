@@ -961,13 +961,17 @@
           isContextMounted = false;
         }
 
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
-        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.5);
-        keyLight.position.set(5, 9, 6);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.9);
-        rimLight.position.set(-6, 4, -5);
-        scene.add(ambientLight, keyLight, rimLight);
+        // Studio Lighting + Cluster Gold Glow
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
+        const keyLight = new THREE.DirectionalLight(0xfff4dd, 2.15);
+        keyLight.position.set(5, 10, 7);
+        const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.35);
+        rimLight.position.set(-6, 5, -5);
+        const clusterLight = new THREE.PointLight(0xf59e0b, 4.0, 14);
+        clusterLight.position.set(1.1, 2.2, 0.5);
+        const silverFill = new THREE.PointLight(0xe2e8f0, 2.1, 16);
+        silverFill.position.set(-3.5, 2.6, 3.2);
+        scene.add(ambientLight, keyLight, rimLight, clusterLight, silverFill);
 
         // Helper: Rounded Rectangle Extruded/Canvas Badge Textures
         function drawStationTexture(kind) {
@@ -1069,28 +1073,47 @@
         const worldGroup = new THREE.Group();
         scene.add(worldGroup);
 
-        // Elevated Obsidian Platform Base & Gold Rim
+        // Elevated Obsidian Platform Base & Double Gold Rim
         const baseGeo = new THREE.BoxGeometry(10.8, 0.36, 4.8);
         const baseMat = new THREE.MeshStandardMaterial({
-          color: 0x101016,
-          metalness: 0.72,
-          roughness: 0.3,
+          color: 0x1b1e2a,
+          metalness: 0.64,
+          roughness: 0.24,
         });
         const baseMesh = new THREE.Mesh(baseGeo, baseMat);
         baseMesh.position.y = -0.3;
         worldGroup.add(baseMesh);
 
         const rimGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(10.86, 0.38, 4.86));
-        const rimMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.75 });
+        const rimMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.92 });
         const rimMesh = new THREE.LineSegments(rimGeo, rimMat);
         rimMesh.position.y = -0.3;
         worldGroup.add(rimMesh);
 
+        // Warm Gold Radial Floor Aura under Kubernetes Pedestal
+        const auraCanvas = document.createElement('canvas');
+        auraCanvas.width = 256;
+        auraCanvas.height = 256;
+        const aCtx = auraCanvas.getContext('2d');
+        const grad = aCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
+        grad.addColorStop(0, 'rgba(245, 158, 11, 0.55)');
+        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.16)');
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        aCtx.fillStyle = grad;
+        aCtx.fillRect(0, 0, 256, 256);
+        const auraMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(2.6, 48),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(auraCanvas), transparent: true, depthWrite: false })
+        );
+        auraMesh.rotation.x = -Math.PI / 2;
+        auraMesh.position.set(1.1, -0.1, 0.1);
+        worldGroup.add(auraMesh);
+
         // Soft Glowing Floor Grid under Platform
-        const gridHelper = new THREE.GridHelper(18, 22, 0xf59e0b, 0x262632);
+        const gridHelper = new THREE.GridHelper(18, 22, 0xf59e0b, 0x33384a);
         gridHelper.position.y = -0.52;
         gridHelper.material.transparent = true;
-        gridHelper.material.opacity = 0.25;
+        gridHelper.material.opacity = 0.42;
         scene.add(gridHelper);
 
         // Raycast registry
@@ -1113,12 +1136,24 @@
             roughness: 0.25,
           });
           const slab = new THREE.Mesh(slabGeo, [sideMat, sideMat, sideMat, sideMat, faceMat, sideMat]);
+          slab.add(
+            new THREE.LineSegments(
+              new THREE.EdgesGeometry(slabGeo),
+              new THREE.LineBasicMaterial({ color: 0xc0c0c0, transparent: true, opacity: 0.45 })
+            )
+          );
           tagMesh(slab, labelText);
           group.add(slab);
 
           const padGeo = new THREE.BoxGeometry(1.62, 0.1, 1.25);
-          const padMat = new THREE.MeshStandardMaterial({ color: 0x161620, metalness: 0.6, roughness: 0.35 });
+          const padMat = new THREE.MeshStandardMaterial({ color: 0x202432, metalness: 0.6, roughness: 0.3 });
           const pad = new THREE.Mesh(padGeo, padMat);
+          pad.add(
+            new THREE.LineSegments(
+              new THREE.EdgesGeometry(padGeo),
+              new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.5 })
+            )
+          );
           pad.position.y = -0.7;
           group.add(pad);
 
@@ -1155,20 +1190,36 @@
         goldRingMesh.position.y = 0.08;
         k8sGroup.add(goldRingMesh);
 
-        // 3 Lit Pod Towers
+        // 3 Lit Server/Pod Towers with Rack LED Strips
         function createPodTower(px, pz, height, labelText, initialMatColor = 0xc0c0c0) {
           const podG = new THREE.Group();
           podG.position.set(px, height / 2 + 0.12, pz);
-          const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1c212c, metalness: 0.55, roughness: 0.3 });
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, height, 0.55), bodyMat);
+          const bodyMat = new THREE.MeshStandardMaterial({ color: 0x252c3d, metalness: 0.55, roughness: 0.28 });
+          const bodyGeo = new THREE.BoxGeometry(0.56, height, 0.56);
+          const body = new THREE.Mesh(bodyGeo, bodyMat);
+          body.add(
+            new THREE.LineSegments(
+              new THREE.EdgesGeometry(bodyGeo),
+              new THREE.LineBasicMaterial({ color: 0xc0c0c0, transparent: true, opacity: 0.42 })
+            )
+          );
           const capMat = new THREE.MeshStandardMaterial({
             color: initialMatColor,
             emissive: initialMatColor,
-            emissiveIntensity: 0.75,
+            emissiveIntensity: 0.95,
             roughness: 0.2,
           });
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.12, 0.57), capMat);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.12, 0.58), capMat);
           cap.position.y = height / 2 + 0.06;
+
+          // Horizontal glowing front rack LED bars
+          const ledMat = new THREE.MeshBasicMaterial({ color: initialMatColor });
+          [-0.14, 0.06, 0.24].forEach((ly) => {
+            const led = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.02), ledMat);
+            led.position.set(0, ly, 0.285);
+            podG.add(led);
+          });
+
           tagMesh(body, labelText);
           tagMesh(cap, labelText);
           podG.add(body, cap);
