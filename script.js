@@ -99,7 +99,7 @@
     htmlEl.setAttribute('data-theme', next);
     localStorage.setItem('st-v2-theme', next);
     if (themeIcon) themeIcon.textContent = next === 'light' ? '☾' : '☀';
-    if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#FAFAF9' : '#09090D');
+    if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#F9F8F6' : '#080808');
     if (sceneApi) sceneApi.setTheme(next);
     if (aws3dApi) aws3dApi.setTheme(next);
     if (waveApi) waveApi.setTheme(next);
@@ -677,7 +677,7 @@
         if (!card.closest('.projects-grid.is-deck')) {
           card.style.transform = 'translate3d(0, -4px, 0)';
         }
-        card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(245, 158, 11, 0.42)`;
+        card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(215, 172, 97, 0.42)`;
       });
       card.addEventListener('pointerleave', () => {
         card.classList.remove('is-tilting');
@@ -764,7 +764,7 @@
           const isGoldDot = (c + r) % 3 !== 0;
           const alpha = (isLight ? 0.22 : 0.42) * (0.35 + rowRatio * 0.65);
           ctx.fillStyle = isGoldDot
-            ? `rgba(245, 158, 11, ${alpha})`
+            ? `rgba(215, 172, 97, ${alpha})`
             : `rgba(192, 192, 192, ${alpha * 0.72})`;
           const rad = isGoldDot ? 1.55 : 1.2;
           ctx.beginPath();
@@ -1018,7 +1018,7 @@
         if (modeLabel) modeLabel.textContent = isMobile ? 'Three.js 3D (Lite)' : 'Three.js 3D';
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(state.isLight ? 0xece9e2 : 0x09090d, 0.036);
+        scene.fog = new THREE.FogExp2(state.isLight ? 0xece9e2 : 0x080808, 0.036);
 
         const width = mount.clientWidth || 560;
         const height = mount.clientHeight || 332;
@@ -1087,9 +1087,9 @@
         const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.6);
         keyLight.position.set(5, 10, 7);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.95);
+        const rimLight = new THREE.DirectionalLight(0xd7ac61, 0.95);
         rimLight.position.set(-6, 5, -5);
-        const clusterLight = new THREE.PointLight(0xf59e0b, 1.8, 12);
+        const clusterLight = new THREE.PointLight(0xd7ac61, 1.8, 12);
         clusterLight.position.set(1.1, 2.2, 0.5);
         const silverFill = new THREE.PointLight(0xe2e8f0, 1.5, 16);
         silverFill.position.set(-3.5, 2.6, 3.2);
@@ -1126,7 +1126,7 @@
             ctx.lineTo(46, -54);
             ctx.lineTo(15, -38);
             ctx.fill();
-            ctx.fillStyle = '#14141B';
+            ctx.fillStyle = '#1A1A1A';
             ctx.beginPath();
             ctx.ellipse(0, 6, 34, 24, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -1144,7 +1144,7 @@
             ctx.bezierCurveTo(-4, -40, -64, -40, -64, 0);
             ctx.bezierCurveTo(-64, 40, -4, 40, 0, 0);
             ctx.stroke();
-            ctx.strokeStyle = '#F59E0B';
+            ctx.strokeStyle = '#D7AC61';
             ctx.beginPath();
             ctx.bezierCurveTo(4, -40, 64, -40, 64, 0);
             ctx.bezierCurveTo(64, 40, 4, 40, 0, 0);
@@ -1157,7 +1157,7 @@
             ctx.beginPath();
             ctx.arc(0, 0, 48, 0.3, Math.PI * 1.85);
             ctx.stroke();
-            ctx.strokeStyle = '#F59E0B';
+            ctx.strokeStyle = '#D7AC61';
             ctx.beginPath();
             ctx.arc(4, 2, 26, 0.8, Math.PI * 2.1);
             ctx.stroke();
@@ -1212,7 +1212,7 @@
         worldGroup.add(baseMesh);
 
         const rimGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(10.86, 0.38, 4.86));
-        const rimMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.92 });
+        const rimMat = new THREE.LineBasicMaterial({ color: 0xd7ac61, transparent: true, opacity: 0.92 });
         const rimMesh = new THREE.LineSegments(rimGeo, rimMat);
         rimMesh.position.y = -0.3;
         worldGroup.add(rimMesh);
@@ -1223,9 +1223,9 @@
         auraCanvas.height = 256;
         const aCtx = auraCanvas.getContext('2d');
         const grad = aCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
-        grad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
-        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.07)');
-        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        grad.addColorStop(0, 'rgba(215, 172, 97, 0.22)');
+        grad.addColorStop(0.55, 'rgba(215, 172, 97, 0.07)');
+        grad.addColorStop(1, 'rgba(215, 172, 97, 0)');
         aCtx.fillStyle = grad;
         aCtx.fillRect(0, 0, 256, 256);
         const auraMesh = new THREE.Mesh(
@@ -1237,7 +1237,7 @@
         worldGroup.add(auraMesh);
 
         // Soft Glowing Floor Grid under Platform
-        const gridHelper = new THREE.GridHelper(18, 22, 0xf59e0b, 0x33384a);
+        const gridHelper = new THREE.GridHelper(18, 22, 0xd7ac61, 0x33384a);
         gridHelper.position.y = -0.52;
         gridHelper.material.transparent = true;
         gridHelper.material.opacity = 0.42;
@@ -1278,7 +1278,7 @@
           pad.add(
             new THREE.LineSegments(
               new THREE.EdgesGeometry(padGeo),
-              new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.5 })
+              new THREE.LineBasicMaterial({ color: 0xd7ac61, transparent: true, opacity: 0.5 })
             )
           );
           pad.position.y = -0.7;
@@ -1307,8 +1307,8 @@
         const goldRingMesh = new THREE.Mesh(
           new THREE.TorusGeometry(1.74, 0.04, 16, 64),
           new THREE.MeshStandardMaterial({
-            color: 0xf59e0b,
-            emissive: 0xf59e0b,
+            color: 0xd7ac61,
+            emissive: 0xd7ac61,
             emissiveIntensity: 0.65,
             roughness: 0.25,
           })
@@ -1356,7 +1356,7 @@
 
         const podAuth = createPodTower(-0.78, 0.35, 0.92, 'Pod: auth-service (Healthy)', 0x60a5fa);
         const podApi = createPodTower(0.0, -0.35, 1.12, 'Pod: api-gateway (Healthy)', 0x60a5fa);
-        const podCanary = createPodTower(0.82, 0.32, 0.9, 'Pod: v2-canary (Deploy Target)', 0xf59e0b);
+        const podCanary = createPodTower(0.82, 0.32, 0.9, 'Pod: v2-canary (Deploy Target)', 0xd7ac61);
         podCanary.group.scale.y = 0.4;
 
         // Floating Blue Kubernetes Helm Emblem
@@ -1370,11 +1370,11 @@
         const droneGroup = new THREE.Group();
         const droneBody = new THREE.Mesh(
           new THREE.OctahedronGeometry(0.24, 0),
-          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.0 })
+          new THREE.MeshStandardMaterial({ color: 0xd7ac61, emissive: 0xd7ac61, emissiveIntensity: 1.0 })
         );
         const droneHalo = new THREE.Mesh(
           new THREE.TorusGeometry(0.36, 0.025, 10, 32),
-          new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd7ac61, emissiveIntensity: 0.9 })
         );
         droneHalo.rotation.x = Math.PI / 2;
         droneGroup.add(droneBody, droneHalo);
@@ -1397,8 +1397,8 @@
         ]);
         const tubeGeo = new THREE.TubeGeometry(pipelineCurve, 48, 0.032, 8, false);
         const tubeMat = new THREE.MeshStandardMaterial({
-          color: 0xf59e0b,
-          emissive: 0xf59e0b,
+          color: 0xd7ac61,
+          emissive: 0xd7ac61,
           emissiveIntensity: 0.65,
           transparent: true,
           opacity: 0.72,
@@ -1408,7 +1408,7 @@
         const ambientPackets = [0.08, 0.42, 0.74].map((offset) => {
           const p = new THREE.Mesh(
             new THREE.SphereGeometry(0.085, 12, 12),
-            new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.4 })
+            new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd7ac61, emissiveIntensity: 1.4 })
           );
           worldGroup.add(p);
           return { mesh: p, offset };
@@ -1416,7 +1416,7 @@
 
         const deployPacket = new THREE.Mesh(
           new THREE.SphereGeometry(0.14, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf59e0b, emissiveIntensity: 1.7 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xd7ac61, emissiveIntensity: 1.7 })
         );
         deployPacket.visible = false;
         worldGroup.add(deployPacket);
@@ -1642,7 +1642,7 @@
           setTheme(nextTheme) {
             state.isLight = nextTheme === 'light';
             useBloom = !isMobile && !state.isLight;
-            scene.fog.color.setHex(state.isLight ? 0xece9e2 : 0x09090d);
+            scene.fog.color.setHex(state.isLight ? 0xece9e2 : 0x080808);
             gridHelper.material.opacity = state.isLight ? 0.14 : 0.25;
           },
         };
@@ -1922,9 +1922,9 @@
           interactiveNodes.push(mesh);
         }
 
-        const cGold = () => readCssHex('--gold', 0xf59e0b);
-        const cCard = () => readCssHex('--card', 0x14141b);
-        const cBg = () => readCssHex('--bg', 0x09090d);
+        const cGold = () => readCssHex('--gold', 0xd7ac61);
+        const cCard = () => readCssHex('--card', 0x1a1a1a);
+        const cBg = () => readCssHex('--bg', 0x080808);
         const cSilver = () => readCssHex('--silver', 0xc0c0c0);
         const cOk = () => readCssHex('--ok', 0x22c55e);
         const cDanger = () => readCssHex('--danger', 0xef4444);
@@ -2448,7 +2448,7 @@
         const ambient = new THREE.AmbientLight(0xffffff, 1.15);
         const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.65);
         keyLight.position.set(5, 10, 6);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.9);
+        const rimLight = new THREE.DirectionalLight(0xd7ac61, 0.9);
         rimLight.position.set(-5, 5, -4);
         scene.add(ambient, keyLight, rimLight);
 
@@ -2480,9 +2480,9 @@
           interactive.push(mesh);
         };
 
-        const cGold = () => readHex('--gold', 0xf59e0b);
-        const cCard = () => readHex('--card', 0x14141b);
-        const cBg = () => readHex('--bg', 0x09090d);
+        const cGold = () => readHex('--gold', 0xd7ac61);
+        const cCard = () => readHex('--card', 0x1a1a1a);
+        const cBg = () => readHex('--bg', 0x080808);
         const cSilver = () => readHex('--silver', 0xc0c0c0);
         const cOk = () => readHex('--ok', 0x22c55e);
 
