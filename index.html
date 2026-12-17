@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
   <script type="importmap">
   {
     "imports": {
@@ -920,33 +920,108 @@
         </div>
 
         <div class="skills-grid" id="skillsGrid">
-          <article class="card skill-card" data-category="aws">
-            <h3>AWS &amp; Cloud</h3>
-            <div class="tag-row"><span>EC2</span><span>VPC</span><span>S3</span><span>CloudFront</span><span>Route
-                53</span><span>IAM</span><span>ALB &amp;
-                ASG</span><span>RDS</span><span>CloudWatch</span><span>FinOps</span></div>
+          <!-- Featured Strength Cards (4) -->
+          <article class="card skill-card is-featured" data-category="aws">
+            <div class="skill-card-head">
+              <span class="skill-logo" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+                  <text x="16" y="15.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.4" fill="currentColor">aws</text>
+                  <path d="M5.5 19.6c4.1 2.7 9.7 3.8 14.9 3 2.5-.4 4.7-1.2 6.4-2.2.4-.2.7.2.4.5-2 2.1-5 3.6-8.3 4.2-5.4 1-11.1-.2-14.7-3.5-.4-.3.1-.8.5-.5.3.2.5.3.8.5z" fill="#FF9900"/>
+                  <path d="M25.7 18.6c1-.2 2.8-.3 3.2.2.4.5-.2 2.1-.9 3.1-.2.3-.5.2-.4-.1.4-.9.7-2.2.4-2.5-.3-.4-1.5-.3-2.3-.2-.3 0-.4-.4 0-.5z" fill="#FF9900"/>
+                </svg>
+              </span>
+              <div>
+                <span class="eyebrow">Core Strength</span>
+                <h3>AWS</h3>
+              </div>
+            </div>
+            <p class="skill-summary">Managed multi-account production and staging EC2, VPC, S3, CloudFront, Route 53, IAM, RDS, and FinOps cost audits.</p>
+            <div class="tag-row">
+              <span>EC2</span><span>VPC</span><span>S3</span><span>CloudFront</span><span>Route 53</span><span>IAM</span><span>ALB &amp; ASG</span><span>RDS</span><span>CloudWatch</span><span>FinOps</span>
+            </div>
           </article>
-          <article class="card skill-card" data-category="cicd">
-            <h3>CI/CD &amp; IaC</h3>
-            <div class="tag-row"><span>GitHub
-                Actions</span><span>Jenkins</span><span>Groovy</span><span>SonarQube</span><span>Terraform</span><span>Git</span><span>Ansible
-                (Learning)</span></div>
+
+          <article class="card skill-card is-featured" data-category="k8s">
+            <div class="skill-card-head">
+              <span class="skill-logo" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+                  <path d="M18.2 10.2h2.8v2.6h-2.8v-2.6zm-3.4 0h2.8v2.6h-2.8v-2.6zm-3.4 0h2.8v2.6h-2.8v-2.6zm-3.4 3.1h2.8v2.6H8v-2.6zm3.4 0h2.8v2.6h-2.8v-2.6zm3.4 0h2.8v2.6h-2.8v-2.6zm3.4 0h2.8v2.6h-2.8v-2.6zm0-6.2h2.8v2.6h-2.8V7.1z" fill="#2496ED"/>
+                  <path d="M29.4 15.7c-.7-.5-2.1-.7-3.2-.4-.2-1.1-.8-2.1-1.9-2.8l-.4-.3-.3.4c-.6.9-.8 2.2-.3 3.2.2.4.5.8.9 1.1-.8.4-1.8.6-2.8.6H4.1l-.1.7c-.2 2.2.4 4.3 1.7 5.9 1.5 1.8 3.8 2.8 6.8 2.8 6.4 0 11.2-3 13.5-8.4.9.1 2.7 0 3.7-1.8.1-.1.3-.5.4-.7l-.7-.3z" fill="#2496ED"/>
+                </svg>
+              </span>
+              <div>
+                <span class="eyebrow">Core Strength</span>
+                <h3>Docker</h3>
+              </div>
+            </div>
+            <p class="skill-summary">Containerized React, Spring Boot, and MariaDB microservices using Docker and Docker Compose workflows.</p>
+            <div class="tag-row">
+              <span>Docker</span><span>Docker Compose</span><span>Multi-Stage Builds</span><span>Container Networking</span>
+            </div>
           </article>
-          <article class="card skill-card" data-category="k8s">
-            <h3>Containers &amp; Kubernetes</h3>
-            <div class="tag-row"><span>Docker</span><span>Docker
-                Compose</span><span>Kubernetes</span><span>Deployments</span><span>Services &amp;
-                Ingress</span><span>HPA</span><span>PVC</span></div>
+
+          <article class="card skill-card is-featured" data-category="k8s">
+            <div class="skill-card-head">
+              <span class="skill-logo" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+                  <path d="M16 3.2l9.7 4.7 2.4 10.5-6.7 8.4H10.6l-6.7-8.4 2.4-10.5L16 3.2z" fill="#326CE5"/>
+                  <circle cx="16" cy="16.5" r="5.2" stroke="#FFFFFF" stroke-width="1.6"/>
+                  <circle cx="16" cy="16.5" r="1.8" fill="#FFFFFF"/>
+                  <path d="M16 8.3v3M16 21.7v3M9.5 11.4l2.4 1.9M20.1 19.7l2.4 1.9M22.5 11.4l-2.4 1.9M11.9 19.7l-2.4 1.9M8 18.2l3-.7M21 15l3-.7" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <span class="eyebrow">Core Strength</span>
+                <h3>Kubernetes</h3>
+              </div>
+            </div>
+            <p class="skill-summary">Deployed three-tier stacks with Deployments, Services, Ingress, ConfigMaps, Secrets, PVCs, and HPA autoscaling.</p>
+            <div class="tag-row">
+              <span>Kubernetes</span><span>Deployments</span><span>Services &amp; Ingress</span><span>ConfigMaps &amp; Secrets</span><span>PVC</span><span>HPA</span>
+            </div>
           </article>
-          <article class="card skill-card" data-category="monitoring">
-            <h3>Monitoring &amp; Observability</h3>
-            <div class="tag-row"><span>Prometheus</span><span>Grafana</span><span>Loki</span><span>Tempo
-                (Learning)</span><span>Alerts &amp; Dashboards</span></div>
+
+          <article class="card skill-card is-featured" data-category="cicd">
+            <div class="skill-card-head">
+              <span class="skill-logo" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+                  <path d="M11.4 4.2l7.1 4.1v8.2l-7.1-4.1V4.2z" fill="#7B42BC"/>
+                  <path d="M19.8 8.3l7.1-4.1v8.2l-7.1 4.1V8.3z" fill="#5C4EE5"/>
+                  <path d="M11.4 13.8l7.1 4.1v8.2l-7.1-4.1v-8.2z" fill="#7B42BC"/>
+                  <path d="M3.1 9l7.1 4.1v8.2L3.1 17.2V9z" fill="#7B42BC"/>
+                </svg>
+              </span>
+              <div>
+                <span class="eyebrow">Core Strength</span>
+                <h3>Terraform</h3>
+              </div>
+            </div>
+            <p class="skill-summary">Designed reusable Terraform IaC modules for isolated AWS VPC, ALB, Auto Scaling Groups, and Launch Templates.</p>
+            <div class="tag-row">
+              <span>Terraform</span><span>Reusable Modules</span><span>AWS VPC</span><span>ALB &amp; ASG</span><span>Launch Templates</span>
+            </div>
           </article>
-          <article class="card skill-card" data-category="linux">
+
+          <!-- Supporting Tooling Cards (3) -->
+          <article class="card skill-card is-compact" data-category="cicd">
+            <h3>CI/CD</h3>
+            <div class="tag-row">
+              <span>GitHub Actions</span><span>Jenkins</span><span>Groovy</span><span>SonarQube</span><span>Git</span>
+            </div>
+          </article>
+
+          <article class="card skill-card is-compact" data-category="monitoring">
+            <h3>Observability</h3>
+            <div class="tag-row">
+              <span>Prometheus</span><span>Grafana</span><span>Loki</span><span>Beszel</span><span class="tag-learning">Tempo · Learning</span>
+            </div>
+          </article>
+
+          <article class="card skill-card is-compact" data-category="linux">
             <h3>Linux &amp; Scripting</h3>
-            <div class="tag-row"><span>Amazon Linux 2023</span><span>Ubuntu</span><span>Apache &amp;
-                Nginx</span><span>PM2 &amp; Certbot</span><span>Bash</span><span>Python</span></div>
+            <div class="tag-row">
+              <span>Amazon Linux 2023</span><span>Ubuntu</span><span>Apache &amp; Nginx</span><span>PM2 &amp; Certbot</span><span>Bash</span><span>Python</span><span class="tag-learning">Ansible · Learning</span>
+            </div>
           </article>
         </div>
 
