@@ -310,6 +310,13 @@ html[data-theme="light"] .ambient-bg {
   backdrop-filter: blur(4px);
 }
 
+.hero {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .cursor-ring,
 .cursor-dot {
   display: none;
