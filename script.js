@@ -252,10 +252,15 @@
   });
 
   /* -------------------------------------------------------------
-     5. DuoOps Pipeline Stage Inspector
+     5. DuoOps Pipeline in Depth (3D Glass Panels + Alert Card)
   ------------------------------------------------------------- */
+  const duoSectionEl = document.querySelector('.featured-duo');
+  const duoDepthTrack = document.getElementById('duoDepthTrack');
   const duoStagesEl = document.getElementById('duoStages');
   const duoConsoleEl = document.getElementById('duoConsole');
+  const duoAlertChips = document.getElementById('duoAlertChips');
+
+  const duoStageOrder = ['intake', 'diag', 'telemetry', 'ai', 'rca', 'report'];
   const duoDetails = {
     intake:
       '[pipeline://duoops/01-intake] Normalizes Grafana, Prometheus, Datadog, and K8s alerts into a unified schema with severity classification.',
@@ -271,17 +276,108 @@
       '[pipeline://duoops/06-human-fix] Proposes validated remediation & rollback commands requiring explicit human approval before execution.',
   };
 
-  if (duoStagesEl && duoConsoleEl) {
+  const duoAlertEnrichment = [
+    ['Severity: High'],
+    ['Severity: High', 'K8s: 3x CrashLoops'],
+    ['Severity: High', 'K8s: 3x CrashLoops', 'PromQL: Mem 99%'],
+    ['Severity: High', 'K8s: 3x CrashLoops', 'PromQL: Mem 99%', 'LLM: Correlated'],
+    ['Severity: High', 'PromQL: Mem 99%', 'RCA: 256Mi Limit Hit'],
+    ['RCA: 256Mi Limit Hit', 'Fix: Bump 512Mi (Human Approval)'],
+  ];
+
+  let activeDuoIdx = 0;
+  let duoManualLockUntil = 0;
+  const glassPanels = duoDepthTrack ? Array.from(duoDepthTrack.querySelectorAll('.duo-glass-panel')) : [];
+
+  function positionGlassPanels(focusIdx) {
+    glassPanels.forEach((panel, idx) => {
+      const offset = idx - focusIdx;
+      const tx = offset * 238;
+      const tz = -Math.abs(offset) * 115;
+      const ry = Math.max(-24, Math.min(24, -offset * 8));
+      const op = Math.max(0.28, 1 - Math.abs(offset) * 0.24);
+      panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg)`;
+      panel.style.opacity = String(op);
+      panel.classList.toggle('is-active', idx === focusIdx);
+    });
+  }
+
+  function selectDuoStage(idx, fromClick = false) {
+    const clamped = Math.max(0, Math.min(duoStageOrder.length - 1, idx));
+    activeDuoIdx = clamped;
+    if (fromClick) duoManualLockUntil = performance.now() + 2600;
+
+    const key = duoStageOrder[clamped];
+    if (duoStagesEl) {
+      duoStagesEl.querySelectorAll('.duo-stage').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-stage') === key);
+      });
+    }
+    if (duoConsoleEl) {
+      const text = duoDetails[key] || duoDetails.intake;
+      const splitAt = text.indexOf(']') + 1;
+      duoConsoleEl.innerHTML = `<span class="gold">${text.slice(0, splitAt)}</span>${text.slice(splitAt)}`;
+    }
+    if (duoAlertChips) {
+      const chips = duoAlertEnrichment[clamped] || duoAlertEnrichment[0];
+      duoAlertChips.innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
+    }
+    if (glassPanels.length && !prefersReducedMotion) {
+      positionGlassPanels(clamped);
+    }
+  }
+
+  selectDuoStage(0, false);
+
+  if (duoStagesEl) {
     duoStagesEl.querySelectorAll('.duo-stage').forEach((btn) => {
       btn.addEventListener('click', () => {
-        duoStagesEl.querySelectorAll('.duo-stage').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        const key = btn.getAttribute('data-stage') || 'intake';
-        const text = duoDetails[key] || duoDetails.intake;
-        const splitAt = text.indexOf(']') + 1;
-        duoConsoleEl.innerHTML = `<span class="gold">${text.slice(0, splitAt)}</span>${text.slice(splitAt)}`;
+        const idx = duoStageOrder.indexOf(btn.getAttribute('data-stage') || 'intake');
+        selectDuoStage(idx, true);
       });
     });
+  }
+
+  glassPanels.forEach((panel) => {
+    panel.addEventListener('click', () => {
+      const idx = Number(panel.getAttribute('data-idx') || 0);
+      selectDuoStage(idx, true);
+    });
+  });
+
+  if (duoSectionEl && !prefersReducedMotion) {
+    let duoInView = false;
+    let duoScrollTick = false;
+
+    const updateDuoFromScroll = () => {
+      duoScrollTick = false;
+      if (!duoInView || window.innerWidth < 768 || performance.now() < duoManualLockUntil) return;
+      const r = duoSectionEl.getBoundingClientRect();
+      const vh = window.innerHeight || 768;
+      // Map section position across viewport cleanly without scroll-jacking
+      const progress = Math.max(0, Math.min(1, (vh * 0.72 - r.top) / (vh * 0.65 + r.height * 0.35)));
+      const targetIdx = Math.min(5, Math.floor(progress * 6));
+      if (targetIdx !== activeDuoIdx) selectDuoStage(targetIdx, false);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const duoObs = new IntersectionObserver((entries) => {
+        duoInView = Boolean(entries[0]?.isIntersecting);
+      });
+      duoObs.observe(duoSectionEl);
+    } else {
+      duoInView = true;
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!duoInView || duoScrollTick) return;
+        duoScrollTick = true;
+        requestAnimationFrame(updateDuoFromScroll);
+      },
+      { passive: true }
+    );
   }
 
   /* -------------------------------------------------------------

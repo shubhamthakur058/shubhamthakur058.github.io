@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script type="importmap">
   {
     "imports": {
@@ -389,7 +389,54 @@
           </div>
 
           <div class="duo-pipeline-box">
-            <div class="diagram-note">Simplified view of the 12-stage pipeline · Click any stage to inspect</div>
+            <div class="diagram-note">Simplified view of the 12-stage pipeline (Demo Simulation) · Scroll or click any stage to inspect</div>
+
+            <!-- 3D Glass Stage Viewport + Traveling Alert Card -->
+            <div class="duo-depth-stage" id="duoDepthStage" aria-label="DuoOps 3D pipeline in depth">
+              <div class="duo-depth-track" id="duoDepthTrack">
+                <button type="button" class="duo-glass-panel is-active" data-stage="intake" data-idx="0">
+                  <span class="mono gold">STAGE 01</span>
+                  <strong>Alert Intake</strong>
+                  <small class="muted">Unified webhook schema</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="diag" data-idx="1">
+                  <span class="mono gold">STAGE 02</span>
+                  <strong>Diagnostics</strong>
+                  <small class="muted">Read-only K8s events</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="telemetry" data-idx="2">
+                  <span class="mono gold">STAGE 03</span>
+                  <strong>Metrics &amp; Logs</strong>
+                  <small class="muted">PromQL · Loki · Tempo</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="ai" data-idx="3">
+                  <span class="mono gold">STAGE 04</span>
+                  <strong>AI Analysis</strong>
+                  <small class="muted">Rules + LLM correlation</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="rca" data-idx="4">
+                  <span class="mono gold">STAGE 05</span>
+                  <strong>RCA Proof</strong>
+                  <small class="muted">Ranked root causes</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="report" data-idx="5">
+                  <span class="mono gold">STAGE 06</span>
+                  <strong>Human Fix</strong>
+                  <small class="muted">Approved remediation</small>
+                </button>
+              </div>
+
+              <div class="duo-alert-card" id="duoAlertCard" aria-live="polite">
+                <div class="duo-alert-head">
+                  <span class="health-tag is-alert">Demo Alert</span>
+                  <strong class="mono" id="duoAlertTitle">api-gateway · OOMKill</strong>
+                </div>
+                <div class="duo-alert-chips mono" id="duoAlertChips">
+                  <span>Severity: High</span>
+                </div>
+              </div>
+            </div>
+
             <div class="duo-stages" id="duoStages">
               <button type="button" class="duo-stage is-active" data-stage="intake"><span>01</span><strong>Alert
                   Intake</strong></button>
@@ -933,7 +980,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
 </body>
 
 </html>
