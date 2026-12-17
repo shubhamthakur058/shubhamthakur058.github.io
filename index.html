@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
   <script type="importmap">
   {
     "imports": {
@@ -522,70 +522,124 @@
         </div>
 
         <div class="arch-panel card" id="archAwsPanel">
+          <div class="aws-toolbar">
+            <div class="aws-toolbar-actions">
+              <button type="button" id="awsSendReqBtn" class="sim-pill sim-pill-gold">
+                <span aria-hidden="true">▶</span> Send Request <small class="muted">(Demo)</small>
+              </button>
+              <button type="button" id="awsKillApp1Btn" class="sim-pill">
+                <span class="gold" aria-hidden="true">⚡</span> Kill EC2 App-1 <small class="muted">(Demo)</small>
+              </button>
+              <button type="button" id="awsResetDemoBtn" class="sim-pill sim-pill-subtle" hidden>
+                ↺ Reset Demo
+              </button>
+            </div>
+            <div class="aws-layer-pills" aria-label="Explode VPC layers">
+              <span class="mono muted aws-layer-hint">Click layer to explode:</span>
+              <button type="button" class="filter-pill is-active" data-aws-layer="all">All</button>
+              <button type="button" class="filter-pill" data-aws-layer="vpc">VPC</button>
+              <button type="button" class="filter-pill" data-aws-layer="public">Public Subnets</button>
+              <button type="button" class="filter-pill" data-aws-layer="private">Private Subnets</button>
+            </div>
+          </div>
+
           <div class="arch-layout">
-            <div class="iso-stage" aria-label="Interactive AWS VPC topology">
-              <div class="iso-edge-row">
-                <button type="button" class="iso-node is-selected" data-aws="igw">
-                  <span class="iso-tag mono">EDGE</span>
-                  <strong>Internet Gateway</strong>
-                  <span class="iso-meta mono">Public Ingress / Egress</span>
-                </button>
-                <span class="iso-link-line mono" aria-hidden="true">⇄</span>
-                <button type="button" class="iso-node" data-aws="s3">
-                  <span class="iso-tag mono">STORAGE</span>
-                  <strong>Amazon S3</strong>
-                  <span class="iso-meta mono">Static Assets &amp; Backups</span>
-                </button>
+            <div class="aws-stage-col">
+              <!-- 3D Three.js AWS VPC Stage (Desktop WebGL) -->
+              <div class="aws-3d-box" id="aws3dStage" aria-label="Interactive 3D Multi-AZ AWS VPC Architecture">
+                <div id="aws3dCanvasMount" class="k8s-canvas-mount" aria-hidden="true"></div>
+                <div id="aws3dLabels" class="hero-3d-labels" aria-hidden="true"></div>
+                <div id="aws3dTooltip" class="k8s-tooltip" hidden></div>
+                <span class="aws-drag-hint mono" id="awsDragHint">Drag to rotate · Click layer to explode</span>
               </div>
 
-              <div class="iso-vpc">
-                <button type="button" class="iso-vpc-btn mono" data-aws="vpc">VPC Boundary · 10.0.0.0/16 (Click or Hover)</button>
-                <div class="iso-subnets">
-                  <div class="iso-subnet">
-                    <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public Subnet · 10.0.1.0/24</button>
-                    <div class="iso-subnet-nodes">
-                      <button type="button" class="iso-node iso-accent" data-aws="alb">
-                        <span class="iso-tag mono">L7 LB</span>
-                        <strong>Application Load Balancer</strong>
-                        <span class="iso-meta mono">HTTPS · Health Checks</span>
-                      </button>
-                      <button type="button" class="iso-node" data-aws="nat">
-                        <span class="iso-tag mono">EGRESS</span>
-                        <strong>NAT Gateway</strong>
-                        <span class="iso-meta mono">Private Outbound</span>
-                      </button>
+              <!-- Accessible 2D Multi-AZ Fallback (Mobile / Reduced Motion / No WebGL) -->
+              <div class="iso-stage" id="aws2dFallback" aria-label="Multi-AZ AWS VPC 2D Topology" hidden>
+                <div class="iso-edge-row">
+                  <button type="button" class="iso-node is-selected" data-aws="igw" id="aws2dIgw">
+                    <span class="iso-tag mono">EDGE (OUTSIDE VPC)</span>
+                    <strong>Internet Gateway</strong>
+                    <span class="iso-meta mono">Inbound + NAT Egress</span>
+                  </button>
+                  <span class="iso-link-line mono" aria-hidden="true">·</span>
+                  <button type="button" class="iso-node" data-aws="s3" id="aws2dS3">
+                    <span class="iso-tag mono">OUTSIDE VPC</span>
+                    <strong>Amazon S3</strong>
+                    <span class="iso-meta mono">Static Builds &amp; Backups</span>
+                  </button>
+                </div>
+
+                <div class="iso-vpc">
+                  <button type="button" class="iso-vpc-btn mono" data-aws="vpc">VPC · 10.0.0.0/16 (Multi-AZ)</button>
+                  <div class="iso-az-grid">
+                    <div class="iso-az-col">
+                      <span class="iso-az-title mono">Availability Zone: AZ-a</span>
+                      <div class="iso-subnet">
+                        <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public · 10.0.1.0/24</button>
+                        <button type="button" class="iso-node" data-aws="nat" id="aws2dNat">
+                          <span class="iso-tag mono">OUTBOUND ONLY</span>
+                          <strong>NAT Gateway</strong>
+                          <span class="iso-meta mono">Private Egress → IGW</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="iso-az-col">
+                      <span class="iso-az-title mono">Availability Zone: AZ-b</span>
+                      <div class="iso-subnet">
+                        <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public · 10.0.2.0/24</button>
+                        <span class="iso-meta mono">ALB Target Subnet</span>
+                      </div>
                     </div>
                   </div>
+
+                  <button type="button" class="iso-node iso-accent iso-alb-span" data-aws="alb" id="aws2dAlb">
+                    <span class="iso-tag mono">L7 LOAD BALANCER (SPANS AZ-a + AZ-b)</span>
+                    <strong>Application Load Balancer</strong>
+                    <span class="iso-meta mono">HTTPS 443 · Active Health Checks</span>
+                  </button>
 
                   <div class="iso-traffic mono" aria-hidden="true">
-                    <span>ALB → ASG / EC2 → RDS · Private Egress → NAT GW → IGW</span>
+                    <span>Inbound: IGW → ALB → EC2 → RDS Primary · Outbound Only: EC2 → NAT GW → IGW</span>
                   </div>
 
-                  <div class="iso-subnet">
-                    <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private Subnet · 10.0.2.0/24</button>
-                    <div class="iso-private-grid">
-                      <div class="iso-asg-box">
-                        <button type="button" class="iso-asg-head mono" data-aws="asg">Auto Scaling Group (Target Tracking)</button>
-                        <div class="iso-ec2-row">
-                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
-                            <span class="iso-tag mono">COMPUTE</span>
-                            <strong>EC2 App-1</strong>
-                            <span class="iso-meta mono">AZ-a</span>
-                          </button>
-                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
-                            <span class="iso-tag mono">COMPUTE</span>
-                            <strong>EC2 App-2</strong>
-                            <span class="iso-meta mono">AZ-b</span>
-                          </button>
-                        </div>
-                      </div>
-                      <button type="button" class="iso-node" data-aws="rds">
-                        <span class="iso-tag mono">DATABASE</span>
-                        <strong>Amazon RDS</strong>
-                        <span class="iso-meta mono">MySQL / Multi-AZ</span>
+                  <div class="iso-az-grid">
+                    <div class="iso-subnet">
+                      <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private AZ-a · 10.0.3.0/24</button>
+                      <button type="button" class="iso-node iso-accent" data-aws="ec2" id="aws2dApp1">
+                        <span class="iso-tag mono">ASG · COMPUTE</span>
+                        <strong>EC2 App-1 (AZ-a)</strong>
+                        <span class="iso-meta mono" id="aws2dApp1Status">Healthy</span>
+                      </button>
+                      <button type="button" class="iso-node" data-aws="rds" id="aws2dRdsPrimary">
+                        <span class="iso-tag mono">RDS PRIMARY</span>
+                        <strong>Amazon RDS (AZ-a)</strong>
+                        <span class="iso-meta mono">Syncs → AZ-b Standby</span>
+                      </button>
+                    </div>
+
+                    <div class="iso-subnet">
+                      <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private AZ-b · 10.0.4.0/24</button>
+                      <button type="button" class="iso-node iso-accent" data-aws="ec2" id="aws2dApp2">
+                        <span class="iso-tag mono">ASG · COMPUTE</span>
+                        <strong>EC2 App-2 (AZ-b)</strong>
+                        <span class="iso-meta mono" id="aws2dApp2Status">Healthy</span>
+                      </button>
+                      <button type="button" class="iso-node" data-aws="rds" id="aws2dRdsStandby">
+                        <span class="iso-tag mono">RDS STANDBY</span>
+                        <strong>RDS Standby (AZ-b)</strong>
+                        <span class="iso-meta mono">Multi-AZ Failover Ready</span>
                       </button>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <!-- Live Trace Status Bar -->
+              <div class="stage-telemetry-strip aws-trace-strip">
+                <div class="telemetry-meta">
+                  <span class="health-tag is-ok" id="awsHealthBadge">Healthy (AZ-a + AZ-b)</span>
+                  <span class="sim-status" id="awsTraceText">Demo: Click "Send Request" to trace IGW → ALB → EC2 → RDS</span>
+                  <span class="mode-badge" id="aws3dModeLabel">Three.js 3D</span>
                 </div>
               </div>
             </div>
@@ -601,6 +655,10 @@
               </p>
               <div class="inspector-meta mono" id="awsInfoMeta">
                 Route: 0.0.0.0/0 → igw-id (Public Subnet Route Table)
+              </div>
+              <div class="aws-legend mono">
+                <div><span class="legend-dot is-gold"></span> Inbound Request Path (IGW → ALB → EC2 → RDS)</div>
+                <div><span class="legend-dot is-silver"></span> Outbound Only (Private EC2 → NAT GW → IGW)</div>
               </div>
             </aside>
           </div>
@@ -875,7 +933,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=8"></script>
 </body>
 
 </html>

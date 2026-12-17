@@ -10,7 +10,86 @@
   const navLinks = document.getElementById('navLinks');
 
   let sceneApi = null;
+  let aws3dApi = null;
   let waveApi = null;
+
+  /* -------------------------------------------------------------
+     0. Single Active WebGL Viewport Coordinator (max 1 context)
+  ------------------------------------------------------------- */
+  const webglManager = (() => {
+    const stages = new Map();
+    let activeId = null;
+
+    function pickNext() {
+      if (document.hidden) return null;
+      let bestId = null;
+      let bestRatio = 0;
+      stages.forEach((entry, id) => {
+        if (entry.visible && entry.enabled && entry.ratio >= bestRatio) {
+          bestRatio = entry.ratio;
+          bestId = id;
+        }
+      });
+      return bestId;
+    }
+
+    function reconcile() {
+      const nextId = pickNext();
+      if (nextId === activeId) return;
+      if (activeId && stages.has(activeId)) {
+        stages.get(activeId).deactivate();
+      }
+      activeId = nextId;
+      if (activeId && stages.has(activeId)) {
+        stages.get(activeId).activate();
+      }
+    }
+
+    function syncRects() {
+      const vh = window.innerHeight || 768;
+      stages.forEach((entry) => {
+        if (!entry.el) return;
+        const r = entry.el.getBoundingClientRect();
+        const visiblePx = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+        entry.visible = visiblePx > 0 && !entry.el.hidden;
+        entry.ratio = r.height > 0 ? visiblePx / r.height : 0;
+      });
+    }
+
+    document.addEventListener('visibilitychange', reconcile);
+    window.addEventListener('scroll', () => {
+      syncRects();
+      reconcile();
+    }, { passive: true });
+
+    return {
+      register(id, el, { activate, deactivate, enabled = true }) {
+        const entry = { el, visible: false, ratio: 0, enabled, activate, deactivate };
+        stages.set(id, entry);
+        syncRects();
+        if ('IntersectionObserver' in window && el) {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              const e = entries[0];
+              entry.visible = Boolean(e?.isIntersecting) && !el.hidden;
+              entry.ratio = e?.intersectionRatio || 0;
+              reconcile();
+            },
+            { threshold: [0, 0.15, 0.4] }
+          );
+          obs.observe(el);
+        }
+        reconcile();
+      },
+      setEnabled(id, flag) {
+        const entry = stages.get(id);
+        if (!entry) return;
+        entry.enabled = flag;
+        reconcile();
+      },
+      reconcile,
+    };
+  })();
 
   /* -------------------------------------------------------------
      1. Theme Persistence & Switcher
@@ -22,6 +101,7 @@
     if (themeIcon) themeIcon.textContent = next === 'light' ? '☾' : '☀';
     if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#FAFAF9' : '#09090D');
     if (sceneApi) sceneApi.setTheme(next);
+    if (aws3dApi) aws3dApi.setTheme(next);
     if (waveApi) waveApi.setTheme(next);
   }
 
@@ -740,22 +820,57 @@
         const lookAtTarget = new THREE.Vector3(0, 0.45, 0);
         camera.lookAt(lookAtTarget);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-        renderer.setSize(width, height);
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
-        mount.appendChild(renderer.domElement);
-
-        // Postprocessing with controlled bloom (dark mode + desktop only)
-        const composer = new EffectComposer(renderer);
-        const renderPass = new RenderPass(scene, camera);
-        composer.addPass(renderPass);
-        const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.28, 0.45, 0.78);
-        composer.addPass(bloomPass);
-        composer.addPass(new OutputPass());
-
+        let renderer = null;
+        let composer = null;
+        let bloomPass = null;
         let useBloom = !isMobile && !state.isLight;
+        let isContextMounted = false;
+
+        function mountRenderer() {
+          if (isContextMounted) return;
+          const w = mount.clientWidth || 560;
+          const h = mount.clientHeight || 332;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+          renderer.setSize(w, h);
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.1;
+          mount.innerHTML = '';
+          mount.appendChild(renderer.domElement);
+
+          composer = new EffectComposer(renderer);
+          composer.addPass(new RenderPass(scene, camera));
+          bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.28, 0.45, 0.78);
+          composer.addPass(bloomPass);
+          composer.addPass(new OutputPass());
+          isContextMounted = true;
+          state.inViewport = true;
+          lastTime = performance.now();
+          if (!rafId) rafId = requestAnimationFrame(animate);
+        }
+
+        function unmountRenderer() {
+          if (!isContextMounted) return;
+          state.inViewport = false;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          try {
+            composer?.dispose();
+            renderer?.dispose();
+            renderer?.forceContextLoss();
+          } catch {}
+          if (renderer?.domElement?.parentNode === mount) {
+            mount.removeChild(renderer.domElement);
+          }
+          renderer = null;
+          composer = null;
+          bloomPass = null;
+          isContextMounted = false;
+        }
 
         // Lighting
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
@@ -1142,6 +1257,7 @@
         let waveT = 0;
 
         function resizeScene() {
+          if (!renderer || !composer) return;
           const nw = mount.clientWidth || 560;
           const nh = mount.clientHeight || 332;
           camera.aspect = nw / nh;
@@ -1153,7 +1269,7 @@
 
         function animate(now) {
           rafId = 0;
-          if (!state.inViewport || document.hidden) return;
+          if (!isContextMounted || !state.inViewport || document.hidden || !renderer || !composer) return;
           const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
           lastTime = now;
           waveT += dt;
@@ -1249,24 +1365,10 @@
           rafId = requestAnimationFrame(animate);
         }
 
-        rafId = requestAnimationFrame(animate);
-
-        if ('IntersectionObserver' in window) {
-          const stageObs = new IntersectionObserver((entries) => {
-            state.inViewport = entries[0]?.isIntersecting ?? true;
-            if (state.inViewport && !rafId) {
-              lastTime = performance.now();
-              rafId = requestAnimationFrame(animate);
-            }
-          });
-          stageObs.observe(stageWrap);
-        }
-
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && state.inViewport && !rafId) {
-            lastTime = performance.now();
-            rafId = requestAnimationFrame(animate);
-          }
+        webglManager.register('hero', stageWrap, {
+          activate: () => mountRenderer(),
+          deactivate: () => unmountRenderer(),
+          enabled: true,
         });
 
         sceneContext = {
@@ -1293,4 +1395,715 @@
   }
 
   sceneApi = initHeroPlatform();
+
+  /* -------------------------------------------------------------
+     10. AWS Multi-AZ 3D Architecture ("Trace a request")
+  ------------------------------------------------------------- */
+  function initAwsArchitecture3D() {
+    const stageBox = document.getElementById('aws3dStage');
+    const mount = document.getElementById('aws3dCanvasMount');
+    const labelsHost = document.getElementById('aws3dLabels');
+    const tooltip = document.getElementById('aws3dTooltip');
+    const fallback2d = document.getElementById('aws2dFallback');
+    const modeLabel = document.getElementById('aws3dModeLabel');
+    const traceText = document.getElementById('awsTraceText');
+    const healthBadge = document.getElementById('awsHealthBadge');
+    const sendReqBtn = document.getElementById('awsSendReqBtn');
+    const killApp1Btn = document.getElementById('awsKillApp1Btn');
+    const resetDemoBtn = document.getElementById('awsResetDemoBtn');
+    const layerPills = Array.from(document.querySelectorAll('[data-aws-layer]'));
+
+    if (!stageBox || !mount) return null;
+
+    const aws2dApp1 = document.getElementById('aws2dApp1');
+    const aws2dApp1Status = document.getElementById('aws2dApp1Status');
+    const aws2dApp2 = document.getElementById('aws2dApp2');
+    const aws2dIgw = document.getElementById('aws2dIgw');
+    const aws2dAlb = document.getElementById('aws2dAlb');
+    const aws2dRdsPrimary = document.getElementById('aws2dRdsPrimary');
+
+    const narrowMq = window.matchMedia('(max-width: 767px)');
+    const lowPower =
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 2);
+
+    const testWebgl = () => {
+      try {
+        const c = document.createElement('canvas');
+        return Boolean(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+      } catch {
+        return false;
+      }
+    };
+
+    const use2dFallback = prefersReducedMotion || narrowMq.matches || lowPower || !testWebgl();
+
+    const state = {
+      activeLayer: 'all', // 'all' | 'vpc' | 'public' | 'private'
+      exploded: false,
+      app1Health: 'healthy', // 'healthy' | 'failed' | 'launching'
+      app1Replaced: false,
+      routeTarget: 'app1', // 'app1' | 'app2'
+      tracing: false,
+      traceProgress: 0,
+      traceHop: '',
+      timers: [],
+      isLight: htmlEl.getAttribute('data-theme') === 'light',
+    };
+
+    function clearTimers() {
+      state.timers.forEach((id) => clearTimeout(id));
+      state.timers = [];
+    }
+
+    function readCssHex(varName, fallback) {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(raw)) return parseInt(raw.slice(1), 16);
+      return fallback;
+    }
+
+    function setTraceStatus(ok, text) {
+      if (healthBadge) {
+        healthBadge.textContent = ok ? 'Healthy (AZ-a + AZ-b)' : 'Failover Active (AZ-b)';
+        healthBadge.className = `health-tag ${ok ? 'is-ok' : 'is-alert'}`;
+      }
+      if (traceText) traceText.textContent = text;
+    }
+
+    function sync2dState() {
+      if (aws2dApp1 && aws2dApp1Status) {
+        aws2dApp1.classList.toggle('is-failed', state.app1Health === 'failed');
+        aws2dApp1Status.textContent =
+          state.app1Health === 'failed'
+            ? 'Health Check Failed'
+            : state.app1Health === 'launching'
+            ? 'ASG Launching...'
+            : state.app1Replaced
+            ? 'Healthy (ASG Replacement)'
+            : 'Healthy';
+      }
+      [aws2dIgw, aws2dAlb, aws2dApp1, aws2dApp2, aws2dRdsPrimary].forEach((el) => el?.classList.remove('is-active-hop'));
+      if (state.traceHop === 'igw') aws2dIgw?.classList.add('is-active-hop');
+      if (state.traceHop === 'alb') aws2dAlb?.classList.add('is-active-hop');
+      if (state.traceHop === 'ec2') (state.routeTarget === 'app1' ? aws2dApp1 : aws2dApp2)?.classList.add('is-active-hop');
+      if (state.traceHop === 'rds') aws2dRdsPrimary?.classList.add('is-active-hop');
+    }
+
+    function setLayerMode(layer) {
+      if (state.activeLayer === layer && layer !== 'all') {
+        state.activeLayer = 'all';
+        state.exploded = false;
+      } else {
+        state.activeLayer = layer;
+        state.exploded = layer !== 'all';
+      }
+      layerPills.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-aws-layer') === state.activeLayer);
+      });
+    }
+
+    layerPills.forEach((btn) => {
+      btn.addEventListener('click', () => setLayerMode(btn.getAttribute('data-aws-layer') || 'all'));
+    });
+
+    function runSendRequest() {
+      if (state.tracing) return;
+      state.tracing = true;
+      state.traceProgress = 0;
+      state.routeTarget = state.app1Health === 'healthy' ? 'app1' : 'app2';
+      const targetName = state.routeTarget === 'app1' ? 'EC2 App-1 (AZ-a)' : 'EC2 App-2 (AZ-b)';
+
+      const hops = [
+        { at: 0, hop: 'igw', msg: 'Hop 1/4 · Internet Gateway receives HTTPS request at VPC edge' },
+        { at: 650, hop: 'alb', msg: `Hop 2/4 · ALB (spanning AZ-a & AZ-b) routes to healthy ${targetName}` },
+        { at: 1350, hop: 'ec2', msg: `Hop 3/4 · ${targetName} processes request in Private Subnet` },
+        { at: 2050, hop: 'rds', msg: 'Hop 4/4 · Amazon RDS Primary (AZ-a) executes query & syncs to AZ-b Standby' },
+        { at: 2700, hop: '', msg: 'Demo: Request complete (200 OK) · NAT Gateway handles outbound-only traffic' },
+      ];
+
+      hops.forEach((h) => {
+        state.timers.push(
+          setTimeout(() => {
+            state.traceHop = h.hop;
+            setTraceStatus(state.app1Health === 'healthy', h.msg);
+            sync2dState();
+            if (!h.hop) state.tracing = false;
+          }, h.at)
+        );
+      });
+    }
+
+    function runKillApp1() {
+      clearTimers();
+      state.tracing = false;
+      state.traceHop = '';
+      state.app1Health = 'failed';
+      state.routeTarget = 'app2';
+      if (killApp1Btn) killApp1Btn.disabled = true;
+      if (resetDemoBtn) resetDemoBtn.hidden = false;
+
+      // Step 1: Health check fails
+      setTraceStatus(false, 'Step 1/5 · Health check failed on EC2 App-1 (AZ-a)');
+      sync2dState();
+
+      // Step 2: ALB stops sending traffic to App-1 -> routes to App-2
+      state.timers.push(
+        setTimeout(() => {
+          setTraceStatus(false, 'Step 2/5 · ALB drained App-1 and shifted 100% traffic to EC2 App-2 (AZ-b)');
+        }, 1100)
+      );
+
+      // Step 3: ASG launches replacement in AZ-a
+      state.timers.push(
+        setTimeout(() => {
+          state.app1Health = 'launching';
+          state.app1Replaced = true;
+          setTraceStatus(false, 'Step 3/5 · Auto Scaling Group launching replacement EC2 instance in AZ-a...');
+          sync2dState();
+        }, 2300)
+      );
+
+      // Step 4: Replacement passes ALB health check
+      state.timers.push(
+        setTimeout(() => {
+          state.app1Health = 'healthy';
+          setTraceStatus(true, 'Step 4/5 · Replacement EC2 App-1 passed ALB health check in AZ-a');
+          sync2dState();
+        }, 3600)
+      );
+
+      // Step 5: Traffic returns cleanly across AZ-a + AZ-b
+      state.timers.push(
+        setTimeout(() => {
+          state.routeTarget = 'app1';
+          if (killApp1Btn) killApp1Btn.disabled = false;
+          setTraceStatus(true, 'Step 5/5 · Traffic balanced across AZ-a & AZ-b (Demo Complete)');
+        }, 4700)
+      );
+    }
+
+    function resetDemo() {
+      clearTimers();
+      state.tracing = false;
+      state.traceProgress = 0;
+      state.traceHop = '';
+      state.app1Health = 'healthy';
+      state.app1Replaced = false;
+      state.routeTarget = 'app1';
+      if (killApp1Btn) killApp1Btn.disabled = false;
+      if (resetDemoBtn) resetDemoBtn.hidden = true;
+      setLayerMode('all');
+      setTraceStatus(true, 'Demo: Click "Send Request" to trace IGW → ALB → EC2 → RDS');
+      sync2dState();
+    }
+
+    sendReqBtn?.addEventListener('click', runSendRequest);
+    killApp1Btn?.addEventListener('click', runKillApp1);
+    resetDemoBtn?.addEventListener('click', resetDemo);
+
+    if (use2dFallback) {
+      stageBox.hidden = true;
+      if (fallback2d) fallback2d.hidden = false;
+      if (modeLabel) modeLabel.textContent = prefersReducedMotion ? '2D (Reduced Motion)' : '2D Multi-AZ';
+      sync2dState();
+      return { setTheme(nextTheme) { state.isLight = nextTheme === 'light'; } };
+    }
+
+    let sceneContext = null;
+
+    async function bootAwsThree() {
+      try {
+        const THREE = await import('three');
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(38, (mount.clientWidth || 680) / 360, 0.1, 80);
+        camera.position.set(0, 7.8, 11.2);
+        const lookTarget = new THREE.Vector3(0, 0.1, 0.05);
+        camera.lookAt(lookTarget);
+        camera.updateMatrixWorld();
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.35);
+        keyLight.position.set(5, 10, 6);
+        scene.add(ambient, keyLight);
+
+        const worldGroup = new THREE.Group();
+        worldGroup.rotation.y = -0.18;
+        scene.add(worldGroup);
+
+        const interactiveNodes = [];
+        function registerNode(mesh, awsKey, labelText) {
+          mesh.userData.awsKey = awsKey;
+          mesh.userData.labelText = labelText;
+          interactiveNodes.push(mesh);
+        }
+
+        const cGold = () => readCssHex('--gold', 0xf59e0b);
+        const cCard = () => readCssHex('--card', 0x14141b);
+        const cBg = () => readCssHex('--bg', 0x09090d);
+        const cSilver = () => readCssHex('--silver', 0xc0c0c0);
+        const cOk = () => readCssHex('--ok', 0x22c55e);
+        const cDanger = () => readCssHex('--danger', 0xef4444);
+
+        // Layer groups (explode independently on click)
+        const vpcLayer = new THREE.Group();
+        const publicLayer = new THREE.Group();
+        const privateLayer = new THREE.Group();
+        const edgeGroup = new THREE.Group();
+        worldGroup.add(vpcLayer, publicLayer, privateLayer, edgeGroup);
+
+        // Edge Outside VPC: IGW & S3
+        const igwMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.45, 0.52, 0.9),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.3 })
+        );
+        igwMesh.position.set(-1.7, 0.26, -3.55);
+        const igwTrim = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(1.47, 0.54, 0.92)),
+          new THREE.LineBasicMaterial({ color: cGold() })
+        );
+        igwMesh.add(igwTrim);
+        registerNode(igwMesh, 'igw', 'Internet Gateway (Outside VPC Edge)');
+        edgeGroup.add(igwMesh);
+
+        const s3Mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 0.65, 24),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.3 })
+        );
+        s3Mesh.position.set(2.4, 0.32, -3.55);
+        const s3Rim = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.66, 16)),
+          new THREE.LineBasicMaterial({ color: cSilver() })
+        );
+        s3Mesh.add(s3Rim);
+        registerNode(s3Mesh, 's3', 'Amazon S3 (Outside VPC)');
+        edgeGroup.add(s3Mesh);
+
+        // VPC Base Plate (10.0.0.0/16) with AZ-a (left) and AZ-b (right) dividers
+        const vpcBase = new THREE.Mesh(
+          new THREE.BoxGeometry(8.8, 0.24, 5.2),
+          new THREE.MeshStandardMaterial({ color: cBg(), metalness: 0.65, roughness: 0.35 })
+        );
+        vpcBase.position.set(0, -0.18, 0.3);
+        const vpcEdge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(8.84, 0.26, 5.24)),
+          new THREE.LineBasicMaterial({ color: cGold(), transparent: true, opacity: 0.75 })
+        );
+        vpcBase.add(vpcEdge);
+        registerNode(vpcBase, 'vpc', 'Amazon VPC (10.0.0.0/16) · Click to explode');
+        vpcLayer.add(vpcBase);
+
+        // AZ-a & AZ-b zone plates on VPC base
+        [-2.15, 2.15].forEach((ax, idx) => {
+          const azPlate = new THREE.Mesh(
+            new THREE.BoxGeometry(3.9, 0.06, 4.7),
+            new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.4, roughness: 0.45 })
+          );
+          azPlate.position.set(ax, -0.02, 0.3);
+          const azEdge = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(3.92, 0.07, 4.72)),
+            new THREE.LineBasicMaterial({ color: cSilver(), transparent: true, opacity: 0.32 })
+          );
+          azPlate.add(azEdge);
+          registerNode(azPlate, 'vpc', idx === 0 ? 'Availability Zone: AZ-a' : 'Availability Zone: AZ-b');
+          vpcLayer.add(azPlate);
+        });
+
+        // Public Subnets (AZ-a & AZ-b) + Spanning ALB + NAT Gateway (AZ-a Outbound Only)
+        [-2.15, 2.15].forEach((ax, idx) => {
+          const pubPlate = new THREE.Mesh(
+            new THREE.BoxGeometry(3.55, 0.14, 1.5),
+            new THREE.MeshStandardMaterial({ color: 0x181c26, metalness: 0.45, roughness: 0.35 })
+          );
+          pubPlate.position.set(ax, 0.14, -1.25);
+          registerNode(pubPlate, 'public-subnet', idx === 0 ? 'Public Subnet AZ-a (10.0.1.0/24)' : 'Public Subnet AZ-b (10.0.2.0/24)');
+          publicLayer.add(pubPlate);
+        });
+
+        const albMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(5.1, 0.42, 0.72),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.25 })
+        );
+        albMesh.position.set(0, 0.44, -1.25);
+        albMesh.add(
+          new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(5.14, 0.44, 0.74)),
+            new THREE.LineBasicMaterial({ color: cGold() })
+          )
+        );
+        registerNode(albMesh, 'alb', 'Application Load Balancer (Spans AZ-a + AZ-b)');
+        publicLayer.add(albMesh);
+
+        const natMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 0.38, 0.62),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.35 })
+        );
+        natMesh.position.set(-3.1, 0.42, -1.25);
+        natMesh.add(
+          new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(1.18, 0.4, 0.64)),
+            new THREE.LineBasicMaterial({ color: cSilver() })
+          )
+        );
+        registerNode(natMesh, 'nat', 'NAT Gateway (AZ-a Outbound Egress Only)');
+        publicLayer.add(natMesh);
+
+        // Private Subnets (AZ-a & AZ-b) + ASG EC2 App-1 / App-2 + RDS Primary / Standby
+        [-2.15, 2.15].forEach((ax, idx) => {
+          const privPlate = new THREE.Mesh(
+            new THREE.BoxGeometry(3.55, 0.14, 2.55),
+            new THREE.MeshStandardMaterial({ color: 0x15151f, metalness: 0.45, roughness: 0.38 })
+          );
+          privPlate.position.set(ax, 0.14, 1.15);
+          registerNode(privPlate, 'private-subnet', idx === 0 ? 'Private Subnet AZ-a (10.0.3.0/24)' : 'Private Subnet AZ-b (10.0.4.0/24)');
+          privateLayer.add(privPlate);
+        });
+
+        function createEc2Cube(px, pz, labelText) {
+          const mat = new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.45, roughness: 0.28 });
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.64, 0.78), mat);
+          mesh.position.set(px, 0.54, pz);
+          const capMat = new THREE.MeshStandardMaterial({ color: cOk(), emissive: cOk(), emissiveIntensity: 0.75 });
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.1, 0.79), capMat);
+          cap.position.y = 0.34;
+          mesh.add(cap);
+          registerNode(mesh, 'ec2', labelText);
+          privateLayer.add(mesh);
+          return { mesh, mat, capMat };
+        }
+
+        const ec2App1 = createEc2Cube(-2.15, 0.55, 'EC2 App-1 (Private AZ-a)');
+        const ec2App2 = createEc2Cube(2.15, 0.55, 'EC2 App-2 (Private AZ-b)');
+
+        const rdsPrimary = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.54, 0.54, 0.65, 24),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.25 })
+        );
+        rdsPrimary.position.set(-2.15, 0.54, 1.85);
+        rdsPrimary.add(
+          new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.67, 16)),
+            new THREE.LineBasicMaterial({ color: cGold() })
+          )
+        );
+        registerNode(rdsPrimary, 'rds', 'Amazon RDS Primary (Private AZ-a)');
+        privateLayer.add(rdsPrimary);
+
+        const rdsStandby = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.54, 0.54, 0.65, 24),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.35 })
+        );
+        rdsStandby.position.set(2.15, 0.54, 1.85);
+        rdsStandby.add(
+          new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.67, 16)),
+            new THREE.LineBasicMaterial({ color: cSilver() })
+          )
+        );
+        registerNode(rdsStandby, 'rds', 'Amazon RDS Standby (Private AZ-b)');
+        privateLayer.add(rdsStandby);
+
+        // Inbound Path Curves (Gold): App-1 & App-2
+        const inboundApp1Curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.7, 0.55, -3.55), // IGW
+          new THREE.Vector3(0.0, 0.72, -1.25),  // ALB
+          new THREE.Vector3(-2.15, 0.72, 0.55), // EC2 App-1
+          new THREE.Vector3(-2.15, 0.72, 1.85), // RDS Primary
+        ]);
+        const inboundApp2Curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.7, 0.55, -3.55), // IGW
+          new THREE.Vector3(0.0, 0.72, -1.25),  // ALB
+          new THREE.Vector3(2.15, 0.72, 0.55),  // EC2 App-2
+          new THREE.Vector3(-2.15, 0.72, 1.85), // RDS Primary
+        ]);
+        const inboundTube = new THREE.Mesh(
+          new THREE.TubeGeometry(inboundApp1Curve, 40, 0.03, 8, false),
+          new THREE.MeshBasicMaterial({ color: cGold(), transparent: true, opacity: 0.65 })
+        );
+        worldGroup.add(inboundTube);
+
+        // Outbound Only Egress Curve (Silver Dashed): Private EC2 -> NAT GW -> IGW
+        const outboundCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-2.45, 0.55, 0.55), // Private EC2
+          new THREE.Vector3(-3.1, 0.62, -1.25), // NAT GW
+          new THREE.Vector3(-1.9, 0.55, -3.55), // IGW
+        ]);
+        const outboundLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(outboundCurve.getPoints(36)),
+          new THREE.LineDashedMaterial({ color: cSilver(), dashSize: 0.25, gapSize: 0.16, transparent: true, opacity: 0.85 })
+        );
+        outboundLine.computeLineDistances();
+        worldGroup.add(outboundLine);
+
+        // RDS Primary -> Standby Sync Line
+        const rdsSyncLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-2.15, 0.54, 1.85),
+            new THREE.Vector3(2.15, 0.54, 1.85),
+          ]),
+          new THREE.LineDashedMaterial({ color: cSilver(), dashSize: 0.2, gapSize: 0.15, transparent: true, opacity: 0.6 })
+        );
+        rdsSyncLine.computeLineDistances();
+        worldGroup.add(rdsSyncLine);
+
+        // Trace Request Glowing Packet + Outbound Ambient Packet
+        const tracePacket = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 16, 16),
+          new THREE.MeshBasicMaterial({ color: cGold() })
+        );
+        tracePacket.visible = false;
+        worldGroup.add(tracePacket);
+
+        const outboundPacket = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 12, 12),
+          new THREE.MeshBasicMaterial({ color: cSilver() })
+        );
+        worldGroup.add(outboundPacket);
+
+        // Projected DOM Labels
+        const labelSpecs = [
+          { text: 'IGW', pos: new THREE.Vector3(-1.7, 0.85, -3.55) },
+          { text: 'S3 (Outside VPC)', pos: new THREE.Vector3(2.4, 0.9, -3.55) },
+          { text: 'ALB (AZ-a + AZ-b)', pos: new THREE.Vector3(0, 0.95, -1.25) },
+          { text: 'NAT (Outbound)', pos: new THREE.Vector3(-3.1, 0.9, -1.25) },
+          { text: 'App-1 (AZ-a)', pos: new THREE.Vector3(-2.15, 1.05, 0.55) },
+          { text: 'App-2 (AZ-b)', pos: new THREE.Vector3(2.15, 1.05, 0.55) },
+          { text: 'RDS Primary', pos: new THREE.Vector3(-2.15, 1.05, 1.85) },
+          { text: 'RDS Standby', pos: new THREE.Vector3(2.15, 1.05, 1.85) },
+        ];
+        const labelEls = labelSpecs.map((spec) => {
+          const el = document.createElement('div');
+          el.className = 'scene-label';
+          el.textContent = spec.text;
+          labelsHost?.appendChild(el);
+          return { ...spec, el };
+        });
+
+        function updateAwsLabels() {
+          if (!labelsHost) return;
+          const w = mount.clientWidth || 680;
+          const h = mount.clientHeight || 360;
+          const tmp = new THREE.Vector3();
+          labelEls.forEach((item) => {
+            tmp.copy(item.pos).applyMatrix4(worldGroup.matrixWorld).project(camera);
+            const x = Math.min(w - 54, Math.max(54, (tmp.x * 0.5 + 0.5) * w));
+            const y = Math.min(h - 18, Math.max(18, (-tmp.y * 0.5 + 0.5) * h));
+            item.el.style.left = `${x}px`;
+            item.el.style.top = `${y}px`;
+            if (item.text.startsWith('App-1')) {
+              item.el.classList.toggle('is-alert', state.app1Health === 'failed');
+              item.el.textContent =
+                state.app1Health === 'failed'
+                  ? 'App-1 (Failed)'
+                  : state.app1Health === 'launching'
+                  ? 'App-1 (Launching)'
+                  : state.app1Replaced
+                  ? 'App-1b (AZ-a)'
+                  : 'App-1 (AZ-a)';
+            }
+          });
+        }
+
+        // Drag to rotate + Click layer to explode + Hover inspector
+        let rotY = -0.18;
+        let rotX = 0.04;
+        let dragging = false;
+        let dragStartX = 0;
+        let dragBaseY = -0.18;
+        let dragMoved = false;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        mount.style.cursor = 'grab';
+        mount.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragBaseY = rotY;
+          mount.style.cursor = 'grabbing';
+        });
+        window.addEventListener('pointerup', () => {
+          if (!dragging) return;
+          dragging = false;
+          mount.style.cursor = 'grab';
+        });
+        mount.addEventListener('pointermove', (e) => {
+          const rect = mount.getBoundingClientRect();
+          if (dragging) {
+            const dx = e.clientX - dragStartX;
+            if (Math.abs(dx) > 4) dragMoved = true;
+            rotY = Math.max(-0.95, Math.min(0.85, dragBaseY + dx * 0.006));
+            return;
+          }
+          if (tooltip) {
+            pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(interactiveNodes, false);
+            if (hits.length && hits[0].object.userData.labelText) {
+              tooltip.textContent = hits[0].object.userData.labelText;
+              tooltip.hidden = false;
+            } else {
+              tooltip.hidden = true;
+            }
+          }
+        });
+        mount.addEventListener('pointerleave', () => {
+          if (tooltip) tooltip.hidden = true;
+        });
+        mount.addEventListener('click', (e) => {
+          if (dragMoved) return;
+          const rect = mount.getBoundingClientRect();
+          pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveNodes, false);
+          if (!hits.length) return;
+          const key = hits[0].object.userData.awsKey;
+          document.querySelector(`[data-aws="${key}"]`)?.click();
+          if (key === 'vpc') setLayerMode('vpc');
+          else if (key === 'public-subnet' || key === 'alb' || key === 'nat') setLayerMode('public');
+          else if (key === 'private-subnet' || key === 'ec2' || key === 'rds') setLayerMode('private');
+        });
+
+        let renderer = null;
+        let rafId = 0;
+        let isMounted = false;
+        let lastTime = performance.now();
+        let waveT = 0;
+
+        function mountAwsRenderer() {
+          if (isMounted) return;
+          const w = mount.clientWidth || 680;
+          const h = mount.clientHeight || 360;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          mount.innerHTML = '';
+          mount.appendChild(renderer.domElement);
+          isMounted = true;
+          lastTime = performance.now();
+          if (!rafId) rafId = requestAnimationFrame(animateAws);
+        }
+
+        function unmountAwsRenderer() {
+          if (!isMounted) return;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          try {
+            renderer?.dispose();
+            renderer?.forceContextLoss();
+          } catch {}
+          if (renderer?.domElement?.parentNode === mount) {
+            mount.removeChild(renderer.domElement);
+          }
+          renderer = null;
+          isMounted = false;
+        }
+
+        window.addEventListener('resize', () => {
+          if (!renderer) return;
+          const nw = mount.clientWidth || 680;
+          const nh = mount.clientHeight || 360;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        });
+
+        function animateAws(now) {
+          rafId = 0;
+          if (!isMounted || document.hidden || !renderer) return;
+          const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+          lastTime = now;
+          waveT += dt;
+
+          worldGroup.rotation.y += (rotY - worldGroup.rotation.y) * 0.1;
+          worldGroup.rotation.x += (rotX - worldGroup.rotation.x) * 0.1;
+
+          // Smooth Explode Layer offsets
+          const pubY = state.activeLayer === 'public' ? 1.05 : state.exploded ? 0.65 : 0;
+          const privY = state.activeLayer === 'private' ? 0.95 : state.exploded ? 0.3 : 0;
+          const vpcY = state.activeLayer === 'vpc' ? -0.55 : state.exploded ? -0.35 : 0;
+          publicLayer.position.y += (pubY - publicLayer.position.y) * 0.12;
+          privateLayer.position.y += (privY - privateLayer.position.y) * 0.12;
+          vpcLayer.position.y += (vpcY - vpcLayer.position.y) * 0.12;
+
+          // App-1 health / launch visuals
+          if (state.app1Health === 'failed') {
+            ec2App1.capMat.color.setHex(cDanger());
+            ec2App1.capMat.emissive.setHex(cDanger());
+            ec2App1.mesh.scale.y += (0.55 - ec2App1.mesh.scale.y) * 0.15;
+          } else if (state.app1Health === 'launching') {
+            ec2App1.capMat.color.setHex(cGold());
+            ec2App1.capMat.emissive.setHex(cGold());
+            ec2App1.mesh.scale.y += (1.0 - ec2App1.mesh.scale.y) * 0.12;
+          } else {
+            ec2App1.capMat.color.setHex(cOk());
+            ec2App1.capMat.emissive.setHex(cOk());
+            ec2App1.mesh.scale.y += (1.0 - ec2App1.mesh.scale.y) * 0.15;
+          }
+
+          // Outbound NAT packet
+          const outU = Math.max(0.001, Math.min(0.999, (waveT * 0.25) % 1));
+          outboundPacket.position.copy(outboundCurve.getPointAt(outU));
+
+          // Inbound Trace Request packet
+          if (state.tracing) {
+            state.traceProgress = Math.min(1, state.traceProgress + dt * 0.38);
+            const curve = state.routeTarget === 'app1' ? inboundApp1Curve : inboundApp2Curve;
+            const u = Math.max(0.001, Math.min(0.999, state.traceProgress));
+            tracePacket.visible = true;
+            tracePacket.position.copy(curve.getPointAt(u));
+          } else {
+            tracePacket.visible = false;
+          }
+
+          worldGroup.updateMatrixWorld();
+          updateAwsLabels();
+          renderer.render(scene, camera);
+          rafId = requestAnimationFrame(animateAws);
+        }
+
+        webglManager.register('aws', stageBox, {
+          activate: () => mountAwsRenderer(),
+          deactivate: () => unmountAwsRenderer(),
+          enabled: !archAwsPanel?.hidden && !narrowMq.matches,
+        });
+
+        narrowMq.addEventListener('change', (e) => {
+          const isNarrow = e.matches;
+          stageBox.hidden = isNarrow;
+          if (fallback2d) fallback2d.hidden = !isNarrow;
+          webglManager.setEnabled('aws', !isNarrow && !archAwsPanel?.hidden);
+        });
+
+        // Toggle WebGL when switching between AWS and Kubernetes tabs
+        tabAwsBtn?.addEventListener('click', () => webglManager.setEnabled('aws', true));
+        tabK8sBtn?.addEventListener('click', () => webglManager.setEnabled('aws', false));
+
+        sceneContext = {
+          setTheme(nextTheme) {
+            state.isLight = nextTheme === 'light';
+          },
+        };
+      } catch {
+        stageBox.hidden = true;
+        if (fallback2d) fallback2d.hidden = false;
+        if (modeLabel) modeLabel.textContent = '2D Multi-AZ';
+      }
+    }
+
+    bootAwsThree();
+
+    return {
+      setTheme(nextTheme) {
+        state.isLight = nextTheme === 'light';
+        if (sceneContext) sceneContext.setTheme(nextTheme);
+      },
+    };
+  }
+
+  aws3dApi = initAwsArchitecture3D();
 })();
