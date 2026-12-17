@@ -84,7 +84,7 @@
     });
   });
 
-  const spyTargets = ['hero', 'about', 'projects', 'experience', 'skills', 'contact']
+  const spyTargets = ['hero', 'about', 'projects', 'infrastructure', 'experience', 'skills', 'certifications', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -221,6 +221,158 @@
       });
     });
   });
+
+  /* -------------------------------------------------------------
+     6b. Interactive AWS VPC & Kubernetes Architecture Inspector
+  ------------------------------------------------------------- */
+  const tabAwsBtn = document.getElementById('tabAwsBtn');
+  const tabK8sBtn = document.getElementById('tabK8sBtn');
+  const archAwsPanel = document.getElementById('archAwsPanel');
+  const archK8sPanel = document.getElementById('archK8sPanel');
+
+  if (tabAwsBtn && tabK8sBtn && archAwsPanel && archK8sPanel) {
+    const switchArchTab = (tab) => {
+      const isAws = tab === 'aws';
+      tabAwsBtn.classList.toggle('is-active', isAws);
+      tabK8sBtn.classList.toggle('is-active', !isAws);
+      tabAwsBtn.setAttribute('aria-selected', String(isAws));
+      tabK8sBtn.setAttribute('aria-selected', String(!isAws));
+      archAwsPanel.hidden = !isAws;
+      archK8sPanel.hidden = isAws;
+    };
+    tabAwsBtn.addEventListener('click', () => switchArchTab('aws'));
+    tabK8sBtn.addEventListener('click', () => switchArchTab('k8s'));
+  }
+
+  const AWS_DETAILS = {
+    igw: {
+      badge: 'EDGE · NETWORKING',
+      title: 'Internet Gateway (IGW)',
+      desc: 'Horizontally scaled VPC component enabling bidirectional traffic between public subnet resources (ALB & NAT Gateway) and the internet.',
+      meta: 'Route: 0.0.0.0/0 → igw-id (Public Subnet Route Table)',
+    },
+    vpc: {
+      badge: 'ISOLATED NETWORK',
+      title: 'Amazon VPC (10.0.0.0/16)',
+      desc: 'Logically isolated virtual network containing public and private subnets across multiple Availability Zones for fault tolerance.',
+      meta: 'CIDR: 10.0.0.0/16 · Multi-AZ Subnets + Security Groups',
+    },
+    'public-subnet': {
+      badge: 'PUBLIC TIER',
+      title: 'Public Subnet (10.0.1.0/24)',
+      desc: 'Hosts internet-facing resources with a route to the Internet Gateway, keeping application compute and databases isolated behind it.',
+      meta: 'Components: Application Load Balancer & NAT Gateway',
+    },
+    alb: {
+      badge: 'LAYER 7 LOAD BALANCER',
+      title: 'Application Load Balancer (ALB)',
+      desc: 'Terminates HTTPS/TLS traffic, routes paths to target groups, and runs continuous health checks across EC2 instances.',
+      meta: 'Ingress: HTTPS (443) → Target Group HTTP (Private EC2)',
+    },
+    nat: {
+      badge: 'OUTBOUND EGRESS',
+      title: 'NAT Gateway',
+      desc: 'Allows private subnet EC2 instances to pull OS/package updates from the internet while blocking unsolicited inbound internet connections.',
+      meta: 'Placed in Public Subnet · Elastic IP attached',
+    },
+    'private-subnet': {
+      badge: 'PRIVATE TIER',
+      title: 'Private Subnet (10.0.2.0/24)',
+      desc: 'No direct route to the Internet Gateway. Houses backend EC2 instances and Amazon RDS for defense-in-depth security.',
+      meta: 'Route: 0.0.0.0/0 → nat-gateway-id',
+    },
+    asg: {
+      badge: 'ELASTIC SCALING',
+      title: 'Auto Scaling Group (ASG)',
+      desc: 'Automatically launches or terminates EC2 instances across Availability Zones using CPU target-tracking policies and Launch Templates.',
+      meta: 'Policy: Target Tracking (CPU) · Multi-AZ Balanced',
+    },
+    ec2: {
+      badge: 'COMPUTE LAYER',
+      title: 'Amazon EC2 Instances',
+      desc: 'Stateless application servers behind the ALB inside private subnets, bootstrapped via Launch Templates and user_data scripts.',
+      meta: 'Security Group: Accepts traffic only from ALB Security Group',
+    },
+    rds: {
+      badge: 'MANAGED DATABASE',
+      title: 'Amazon RDS (MySQL / MariaDB)',
+      desc: 'Managed relational database in private subnets with automated backups, patching, and Multi-AZ standby failover option.',
+      meta: 'Security Group: Port 3306 open only to EC2 App Security Group',
+    },
+    s3: {
+      badge: 'OBJECT STORAGE',
+      title: 'Amazon S3',
+      desc: 'Stores static React builds, deployment artifacts, and backups with CloudFront CDN edge delivery and lifecycle policies.',
+      meta: 'Access: Private VPC / IAM Role + OAC for CloudFront',
+    },
+  };
+
+  const K8S_DETAILS = {
+    'control-plane': {
+      badge: 'CONTROL PLANE',
+      title: 'Kubernetes Control Plane',
+      desc: 'Manages cluster desired state via etcd, schedules pods onto healthy worker nodes, and reconciles deployments continuously.',
+      meta: 'Components: kube-apiserver · kube-scheduler · controller-manager · etcd',
+    },
+    ingress: {
+      badge: 'TRAFFIC ENTRY',
+      title: 'Ingress Controller',
+      desc: 'Routes external HTTP/HTTPS requests by host and URL path into internal ClusterIP Services with TLS termination.',
+      meta: 'Flow: External Request → Ingress → Backend/Frontend Service',
+    },
+    service: {
+      badge: 'SERVICE DISCOVERY',
+      title: 'Kubernetes Services',
+      desc: 'Provides stable virtual IPs and DNS names that load-balance traffic across ephemeral Pods matching label selectors.',
+      meta: 'Types: ClusterIP (internal) · NodePort / LoadBalancer (external)',
+    },
+    deployment: {
+      badge: 'SCALING & ROLLOUTS',
+      title: 'Deployments & HPA',
+      desc: 'Manages zero-downtime rolling updates and scales Pod replicas (2–5) automatically at 70% CPU utilization via HorizontalPodAutoscaler.',
+      meta: 'Config: ConfigMaps + Secrets + Liveness/Readiness Probes',
+    },
+    worker: {
+      badge: 'WORKER NODES',
+      title: 'Kubernetes Worker Nodes',
+      desc: 'Compute hosts running kubelet, kube-proxy, and containerd runtime to execute application and database Pods across nodes.',
+      meta: 'Runtime: containerd · Multi-stage Docker images',
+    },
+    pod: {
+      badge: 'WORKLOAD UNITS',
+      title: 'Pods & Persistent Volumes',
+      desc: 'Smallest deployable units running React frontend, Spring Boot API, and MariaDB backed by PersistentVolumeClaims (PVC).',
+      meta: 'Storage: PVC retains MariaDB state across Pod restarts',
+    },
+  };
+
+  function bindInspector(attr, details, ids) {
+    const btns = document.querySelectorAll(`[${attr}]`);
+    const badge = document.getElementById(ids.badge);
+    const title = document.getElementById(ids.title);
+    const desc = document.getElementById(ids.desc);
+    const meta = document.getElementById(ids.meta);
+    if (!btns.length || !badge || !title || !desc || !meta) return;
+
+    btns.forEach((btn) => {
+      const update = () => {
+        const item = details[btn.getAttribute(attr)];
+        if (!item) return;
+        btns.forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        badge.textContent = item.badge;
+        title.textContent = item.title;
+        desc.textContent = item.desc;
+        meta.textContent = item.meta;
+      };
+      btn.addEventListener('mouseenter', update);
+      btn.addEventListener('focus', update);
+      btn.addEventListener('click', update);
+    });
+  }
+
+  bindInspector('data-aws', AWS_DETAILS, { badge: 'awsInfoBadge', title: 'awsInfoTitle', desc: 'awsInfoDesc', meta: 'awsInfoMeta' });
+  bindInspector('data-k8s', K8S_DETAILS, { badge: 'k8sInfoBadge', title: 'k8sInfoTitle', desc: 'k8sInfoDesc', meta: 'k8sInfoMeta' });
 
   /* -------------------------------------------------------------
      7. Contact Copy & Form Handler

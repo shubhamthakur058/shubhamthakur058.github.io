@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script type="importmap">
   {
     "imports": {
@@ -55,11 +55,12 @@
       </div>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="#top" class="is-active">Home</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#infrastructure">Architecture</a>
         <a href="#experience">Experience</a>
         <a href="#skills">Skills</a>
+        <a href="#certifications">Credentials</a>
         <a href="#contact">Contact</a>
       </nav>
 
@@ -93,9 +94,11 @@
         <a href="#top" class="is-active"><span>01</span> Home &amp; 3D Pipeline</a>
         <a href="#about"><span>02</span> About Me</a>
         <a href="#projects"><span>03</span> Projects &amp; DuoOps</a>
-        <a href="#experience"><span>04</span> Experience</a>
-        <a href="#skills"><span>05</span> Skills &amp; Credentials</a>
-        <a href="#contact"><span>06</span> Contact</a>
+        <a href="#infrastructure"><span>04</span> Architecture</a>
+        <a href="#experience"><span>05</span> Experience</a>
+        <a href="#skills"><span>06</span> Skills</a>
+        <a href="#certifications"><span>07</span> Credentials</a>
+        <a href="#contact"><span>08</span> Contact</a>
       </nav>
     </div>
 
@@ -134,8 +137,7 @@
           </div>
 
           <h1>
-            Build. Deploy. <span class="gold">Scale.</span><br />
-            Automate the Future.
+            Building Reliable, Scalable &amp; Cost-Efficient <span class="gold">Cloud Infrastructure.</span>
           </h1>
 
           <p class="hero-lead">
@@ -455,6 +457,170 @@
       </div>
     </section>
 
+    <!-- Interactive AWS & Kubernetes Architecture Section -->
+    <section class="section" id="infrastructure">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Interactive Architecture</span>
+            <h2>AWS Infrastructure &amp; <span class="gold">Kubernetes Topology</span></h2>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Select architecture view">
+            <button type="button" class="filter-pill is-active" id="tabAwsBtn" data-arch="aws" role="tab" aria-selected="true">AWS Isometric VPC</button>
+            <button type="button" class="filter-pill" id="tabK8sBtn" data-arch="k8s" role="tab" aria-selected="false">Kubernetes Cluster</button>
+          </div>
+        </div>
+
+        <div class="arch-panel card" id="archAwsPanel">
+          <div class="arch-layout">
+            <div class="iso-stage" aria-label="Interactive AWS VPC topology">
+              <div class="iso-edge-row">
+                <button type="button" class="iso-node is-selected" data-aws="igw">
+                  <span class="iso-tag mono">EDGE</span>
+                  <strong>Internet Gateway</strong>
+                  <span class="iso-meta mono">Public Ingress / Egress</span>
+                </button>
+                <span class="iso-link-line mono" aria-hidden="true">⇄</span>
+                <button type="button" class="iso-node" data-aws="s3">
+                  <span class="iso-tag mono">STORAGE</span>
+                  <strong>Amazon S3</strong>
+                  <span class="iso-meta mono">Static Assets &amp; Backups</span>
+                </button>
+              </div>
+
+              <div class="iso-vpc">
+                <button type="button" class="iso-vpc-btn mono" data-aws="vpc">VPC Boundary · 10.0.0.0/16 (Click or Hover)</button>
+                <div class="iso-subnets">
+                  <div class="iso-subnet">
+                    <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public Subnet · 10.0.1.0/24</button>
+                    <div class="iso-subnet-nodes">
+                      <button type="button" class="iso-node iso-accent" data-aws="alb">
+                        <span class="iso-tag mono">L7 LB</span>
+                        <strong>Application Load Balancer</strong>
+                        <span class="iso-meta mono">HTTPS · Health Checks</span>
+                      </button>
+                      <button type="button" class="iso-node" data-aws="nat">
+                        <span class="iso-tag mono">EGRESS</span>
+                        <strong>NAT Gateway</strong>
+                        <span class="iso-meta mono">Private Outbound</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="iso-traffic mono" aria-hidden="true">
+                    <span>ALB → ASG / EC2 → RDS · Private Egress → NAT GW → IGW</span>
+                  </div>
+
+                  <div class="iso-subnet">
+                    <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private Subnet · 10.0.2.0/24</button>
+                    <div class="iso-private-grid">
+                      <div class="iso-asg-box">
+                        <button type="button" class="iso-asg-head mono" data-aws="asg">Auto Scaling Group (Target Tracking)</button>
+                        <div class="iso-ec2-row">
+                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
+                            <span class="iso-tag mono">COMPUTE</span>
+                            <strong>EC2 App-1</strong>
+                            <span class="iso-meta mono">AZ-a</span>
+                          </button>
+                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
+                            <span class="iso-tag mono">COMPUTE</span>
+                            <strong>EC2 App-2</strong>
+                            <span class="iso-meta mono">AZ-b</span>
+                          </button>
+                        </div>
+                      </div>
+                      <button type="button" class="iso-node" data-aws="rds">
+                        <span class="iso-tag mono">DATABASE</span>
+                        <strong>Amazon RDS</strong>
+                        <span class="iso-meta mono">MySQL / Multi-AZ</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inspector-card" aria-live="polite">
+              <div class="inspector-top">
+                <span class="badge-gold mono" id="awsInfoBadge">EDGE · NETWORKING</span>
+                <span class="mono muted">Hover or tap any node</span>
+              </div>
+              <h3 id="awsInfoTitle">Internet Gateway (IGW)</h3>
+              <p id="awsInfoDesc" class="muted">
+                Horizontally scaled VPC component enabling bidirectional traffic between public subnet resources (ALB &amp; NAT Gateway) and the internet.
+              </p>
+              <div class="inspector-meta mono" id="awsInfoMeta">
+                Route: 0.0.0.0/0 → igw-id (Public Subnet Route Table)
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="arch-panel card" id="archK8sPanel" hidden>
+          <div class="arch-layout">
+            <div class="iso-stage" aria-label="Interactive Kubernetes cluster topology">
+              <div class="k8s-plane">
+                <button type="button" class="iso-node iso-accent is-selected" data-k8s="control-plane">
+                  <span class="iso-tag mono">CONTROL PLANE</span>
+                  <strong>API Server · Scheduler · Controller Manager · etcd</strong>
+                  <span class="iso-meta mono">Cluster State &amp; Scheduling Loop</span>
+                </button>
+
+                <div class="iso-subnet-nodes">
+                  <button type="button" class="iso-node iso-accent" data-k8s="ingress">
+                    <span class="iso-tag mono">ROUTING</span>
+                    <strong>Ingress Controller</strong>
+                    <span class="iso-meta mono">TLS + Host/Path Rules</span>
+                  </button>
+                  <button type="button" class="iso-node" data-k8s="service">
+                    <span class="iso-tag mono">DISCOVERY</span>
+                    <strong>Kubernetes Services</strong>
+                    <span class="iso-meta mono">ClusterIP / NodePort</span>
+                  </button>
+                  <button type="button" class="iso-node" data-k8s="deployment">
+                    <span class="iso-tag mono">WORKLOAD</span>
+                    <strong>Deployments + HPA</strong>
+                    <span class="iso-meta mono">Rolling Updates (2–5 Pods)</span>
+                  </button>
+                </div>
+
+                <div class="iso-subnet-nodes">
+                  <div class="iso-subnet">
+                    <button type="button" class="iso-subnet-head mono" data-k8s="worker">Worker Node 01 · kubelet + containerd</button>
+                    <div class="iso-ec2-row">
+                      <button type="button" class="iso-node" data-k8s="pod"><span class="iso-tag mono">POD</span><strong>React Web</strong></button>
+                      <button type="button" class="iso-node" data-k8s="pod"><span class="iso-tag mono">POD</span><strong>Spring API #1</strong></button>
+                    </div>
+                  </div>
+                  <div class="iso-subnet">
+                    <button type="button" class="iso-subnet-head mono" data-k8s="worker">Worker Node 02 · kubelet + containerd</button>
+                    <div class="iso-ec2-row">
+                      <button type="button" class="iso-node" data-k8s="pod"><span class="iso-tag mono">POD</span><strong>Spring API #2</strong></button>
+                      <button type="button" class="iso-node" data-k8s="pod"><span class="iso-tag mono">POD + PVC</span><strong>MariaDB</strong></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inspector-card" aria-live="polite">
+              <div class="inspector-top">
+                <span class="badge-gold mono" id="k8sInfoBadge">CONTROL PLANE</span>
+                <span class="mono muted">Hover or tap any node</span>
+              </div>
+              <h3 id="k8sInfoTitle">Kubernetes Control Plane</h3>
+              <p id="k8sInfoDesc" class="muted">
+                Manages cluster desired state via etcd, schedules pods onto healthy worker nodes, and reconciles deployments continuously.
+              </p>
+              <div class="inspector-meta mono" id="k8sInfoMeta">
+                Components: kube-apiserver · kube-scheduler · controller-manager · etcd
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Experience Section -->
     <section class="section alt-bg" id="experience">
       <div class="container">
@@ -563,7 +729,7 @@
           </article>
         </div>
 
-        <div class="creds-grid">
+        <div class="creds-grid" id="certifications">
           <article class="card">
             <span class="eyebrow">Certifications</span>
             <div class="cred-row">
@@ -654,7 +820,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 
 </html>
