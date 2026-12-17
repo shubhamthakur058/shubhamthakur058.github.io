@@ -703,6 +703,25 @@
       });
     }
 
+    // DuoOps 6-stage scroll-linked progression (desktop)
+    const duoStageSection = document.getElementById('duoDepthStage');
+    if (duoStageSection && !isMobileViewport && duoStageOrder?.length && typeof selectDuoStage === 'function') {
+      let lastScrollStage = -1;
+      ScrollTrigger.create({
+        trigger: duoStageSection,
+        start: 'top 78%',
+        end: 'bottom 28%',
+        scrub: true,
+        onUpdate: (self) => {
+          const idx = Math.min(duoStageOrder.length - 1, Math.floor(self.progress * duoStageOrder.length));
+          if (idx !== lastScrollStage) {
+            lastScrollStage = idx;
+            selectDuoStage(idx, false);
+          }
+        },
+      });
+    }
+
     // Big Moment 1: Projects sticky stacking deck (>= 768px + fits within viewport)
     const projectsGrid = document.querySelector('.projects-grid');
     const projectCards = gsap.utils.toArray('.projects-grid .project-card');
