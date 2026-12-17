@@ -152,9 +152,49 @@
     });
   }
 
+  // Custom Champagne Gold circle cursor (desktop fine-pointer only)
+  const cursorRing = document.getElementById('cursorRing');
+  const cursorDot = document.getElementById('cursorDot');
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (cursorRing && cursorDot && !prefersReducedMotion && isDesktopPointer) {
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let cursorVisible = false;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      if (!cursorVisible) {
+        cursorVisible = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        cursorRing.classList.add('is-active');
+        cursorDot.classList.add('is-active');
+      }
+      const interactive = e.target.closest('a, button, input, textarea, .card');
+      cursorRing.classList.toggle('is-hovering', Boolean(interactive));
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      cursorVisible = false;
+      cursorRing.classList.remove('is-active');
+      cursorDot.classList.remove('is-active');
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      requestAnimationFrame(animateCursor);
+    }
+    requestAnimationFrame(animateCursor);
+  }
+
   // Lenis smooth scroll (desktop fine-pointer only, disabled on touch & reduced motion)
   let lenisInstance = null;
-  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (typeof window.Lenis !== 'undefined' && !prefersReducedMotion && isDesktopPointer) {
     lenisInstance = new window.Lenis({
       lerp: 0.08,
