@@ -1033,12 +1033,12 @@ html[data-theme="light"] .terminal-bar {
 .section,
 .hero,
 #certifications {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 38px;
 }
 
 .section {
   position: relative;
-  padding: 72px 0;
+  padding: 44px 0;
 }
 
 .alt-bg {
@@ -1064,8 +1064,8 @@ html[data-theme="light"] .terminal-bar {
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 30px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .eyebrow {
@@ -1364,7 +1364,7 @@ html[data-theme="light"] .tag-row span {
 .iso-stage {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .iso-edge-row,
@@ -1388,13 +1388,13 @@ html[data-theme="light"] .tag-row span {
 }
 
 .iso-vpc {
-  padding: 14px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: var(--bg);
   border: 1px dashed rgba(245, 158, 11, 0.4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .iso-vpc-btn,
@@ -1425,18 +1425,18 @@ html[data-theme="light"] .tag-row span {
 .k8s-plane {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .iso-subnet,
 .iso-asg-box {
-  padding: 12px;
+  padding: 10px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .iso-private-grid {
@@ -1455,7 +1455,7 @@ html[data-theme="light"] .tag-row span {
 
 .iso-node {
   text-align: left;
-  padding: 11px 12px;
+  padding: 9px 11px;
   border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
