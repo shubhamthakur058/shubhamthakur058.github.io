@@ -59,6 +59,12 @@ html {
   overflow-x: clip;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   background-color: var(--bg);

@@ -157,7 +157,8 @@
   const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (typeof window.Lenis !== 'undefined' && !prefersReducedMotion && isDesktopPointer) {
     lenisInstance = new window.Lenis({
-      lerp: 0.1,
+      lerp: 0.08,
+      wheelMultiplier: 0.95,
       smoothWheel: true,
     });
     if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
