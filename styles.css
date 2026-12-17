@@ -209,7 +209,7 @@ html[data-theme="light"] .ambient-bg {
 
 .nav-links a {
   position: relative;
-  font-size: 0.9rem;
+  font-size: clamp(0.8rem, 1.05vw, 0.9rem);
   font-weight: 500;
   color: var(--muted);
   padding: 6px 0;
@@ -1795,13 +1795,8 @@ html[data-theme="light"] .tag-row span {
   }
 }
 
-@media (max-width: 960px) {
-  .nav-links {
-    display: none;
-  }
-}
-
 @media (max-width: 767px) {
+  .nav-links,
   .nav-resume {
     display: none;
   }
