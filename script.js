@@ -1729,19 +1729,19 @@
         const THREE = await import('three');
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(38, (mount.clientWidth || 680) / 360, 0.1, 80);
-        camera.position.set(0, 7.8, 11.2);
-        const lookTarget = new THREE.Vector3(0, 0.1, 0.05);
+        const camera = new THREE.PerspectiveCamera(35, (mount.clientWidth || 680) / 400, 0.1, 80);
+        camera.position.set(0, 9.4, 10.6);
+        const lookTarget = new THREE.Vector3(0, 0.05, -0.25);
         camera.lookAt(lookTarget);
         camera.updateMatrixWorld();
 
-        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
-        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.35);
-        keyLight.position.set(5, 10, 6);
+        const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.45);
+        keyLight.position.set(5, 11, 6);
         scene.add(ambient, keyLight);
 
         const worldGroup = new THREE.Group();
-        worldGroup.rotation.y = -0.18;
+        worldGroup.rotation.y = -0.05;
         scene.add(worldGroup);
 
         const interactiveNodes = [];
@@ -1770,7 +1770,7 @@
           new THREE.BoxGeometry(1.45, 0.52, 0.9),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.3 })
         );
-        igwMesh.position.set(-1.7, 0.26, -3.55);
+        igwMesh.position.set(-2.2, 0.26, -3.7);
         const igwTrim = new THREE.LineSegments(
           new THREE.EdgesGeometry(new THREE.BoxGeometry(1.47, 0.54, 0.92)),
           new THREE.LineBasicMaterial({ color: cGold() })
@@ -1783,7 +1783,7 @@
           new THREE.CylinderGeometry(0.55, 0.55, 0.65, 24),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.3 })
         );
-        s3Mesh.position.set(2.4, 0.32, -3.55);
+        s3Mesh.position.set(2.5, 0.32, -3.7);
         const s3Rim = new THREE.LineSegments(
           new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.66, 16)),
           new THREE.LineBasicMaterial({ color: cSilver() })
@@ -1837,7 +1837,7 @@
           new THREE.BoxGeometry(5.1, 0.42, 0.72),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.25 })
         );
-        albMesh.position.set(0, 0.44, -1.25);
+        albMesh.position.set(0.55, 0.44, -1.35);
         albMesh.add(
           new THREE.LineSegments(
             new THREE.EdgesGeometry(new THREE.BoxGeometry(5.14, 0.44, 0.74)),
@@ -1851,7 +1851,7 @@
           new THREE.BoxGeometry(1.15, 0.38, 0.62),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.35 })
         );
-        natMesh.position.set(-3.1, 0.42, -1.25);
+        natMesh.position.set(-3.35, 0.42, -1.35);
         natMesh.add(
           new THREE.LineSegments(
             new THREE.EdgesGeometry(new THREE.BoxGeometry(1.18, 0.4, 0.64)),
@@ -1885,14 +1885,14 @@
           return { mesh, mat, capMat };
         }
 
-        const ec2App1 = createEc2Cube(-2.15, 0.55, 'EC2 App-1 (Private AZ-a)');
-        const ec2App2 = createEc2Cube(2.15, 0.55, 'EC2 App-2 (Private AZ-b)');
+        const ec2App1 = createEc2Cube(-2.15, 0.72, 'EC2 App-1 (Private AZ-a)');
+        const ec2App2 = createEc2Cube(2.15, 0.72, 'EC2 App-2 (Private AZ-b)');
 
         const rdsPrimary = new THREE.Mesh(
           new THREE.CylinderGeometry(0.54, 0.54, 0.65, 24),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.25 })
         );
-        rdsPrimary.position.set(-2.15, 0.54, 1.85);
+        rdsPrimary.position.set(-2.15, 0.54, 2.25);
         rdsPrimary.add(
           new THREE.LineSegments(
             new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.67, 16)),
@@ -1906,7 +1906,7 @@
           new THREE.CylinderGeometry(0.54, 0.54, 0.65, 24),
           new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.35 })
         );
-        rdsStandby.position.set(2.15, 0.54, 1.85);
+        rdsStandby.position.set(2.15, 0.54, 2.25);
         rdsStandby.add(
           new THREE.LineSegments(
             new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.56, 0.56, 0.67, 16)),
@@ -1918,16 +1918,16 @@
 
         // Inbound Path Curves (Gold): App-1 & App-2
         const inboundApp1Curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-1.7, 0.55, -3.55), // IGW
-          new THREE.Vector3(0.0, 0.72, -1.25),  // ALB
-          new THREE.Vector3(-2.15, 0.72, 0.55), // EC2 App-1
-          new THREE.Vector3(-2.15, 0.72, 1.85), // RDS Primary
+          new THREE.Vector3(-2.2, 0.55, -3.7),  // IGW
+          new THREE.Vector3(0.55, 0.72, -1.35), // ALB
+          new THREE.Vector3(-2.15, 0.72, 0.72), // EC2 App-1
+          new THREE.Vector3(-2.15, 0.72, 2.25), // RDS Primary
         ]);
         const inboundApp2Curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-1.7, 0.55, -3.55), // IGW
-          new THREE.Vector3(0.0, 0.72, -1.25),  // ALB
-          new THREE.Vector3(2.15, 0.72, 0.55),  // EC2 App-2
-          new THREE.Vector3(-2.15, 0.72, 1.85), // RDS Primary
+          new THREE.Vector3(-2.2, 0.55, -3.7),  // IGW
+          new THREE.Vector3(0.55, 0.72, -1.35), // ALB
+          new THREE.Vector3(2.15, 0.72, 0.72),  // EC2 App-2
+          new THREE.Vector3(-2.15, 0.72, 2.25), // RDS Primary
         ]);
         const inboundTube = new THREE.Mesh(
           new THREE.TubeGeometry(inboundApp1Curve, 40, 0.03, 8, false),
@@ -1937,9 +1937,9 @@
 
         // Outbound Only Egress Curve (Silver Dashed): Private EC2 -> NAT GW -> IGW
         const outboundCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-2.45, 0.55, 0.55), // Private EC2
-          new THREE.Vector3(-3.1, 0.62, -1.25), // NAT GW
-          new THREE.Vector3(-1.9, 0.55, -3.55), // IGW
+          new THREE.Vector3(-2.45, 0.55, 0.72), // Private EC2
+          new THREE.Vector3(-3.35, 0.62, -1.35), // NAT GW
+          new THREE.Vector3(-2.2, 0.55, -3.7), // IGW
         ]);
         const outboundLine = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(outboundCurve.getPoints(36)),
@@ -1951,8 +1951,8 @@
         // RDS Primary -> Standby Sync Line
         const rdsSyncLine = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(-2.15, 0.54, 1.85),
-            new THREE.Vector3(2.15, 0.54, 1.85),
+            new THREE.Vector3(-2.15, 0.54, 2.25),
+            new THREE.Vector3(2.15, 0.54, 2.25),
           ]),
           new THREE.LineDashedMaterial({ color: cSilver(), dashSize: 0.2, gapSize: 0.15, transparent: true, opacity: 0.6 })
         );
@@ -1973,16 +1973,16 @@
         );
         worldGroup.add(outboundPacket);
 
-        // Projected DOM Labels
+        // Projected DOM Labels (spaced across 4 rows for zero overlap)
         const labelSpecs = [
-          { text: 'IGW', pos: new THREE.Vector3(-1.7, 0.85, -3.55) },
-          { text: 'S3 (Outside VPC)', pos: new THREE.Vector3(2.4, 0.9, -3.55) },
-          { text: 'ALB (AZ-a + AZ-b)', pos: new THREE.Vector3(0, 0.95, -1.25) },
-          { text: 'NAT (Outbound)', pos: new THREE.Vector3(-3.1, 0.9, -1.25) },
-          { text: 'App-1 (AZ-a)', pos: new THREE.Vector3(-2.15, 1.05, 0.55) },
-          { text: 'App-2 (AZ-b)', pos: new THREE.Vector3(2.15, 1.05, 0.55) },
-          { text: 'RDS Primary', pos: new THREE.Vector3(-2.15, 1.05, 1.85) },
-          { text: 'RDS Standby', pos: new THREE.Vector3(2.15, 1.05, 1.85) },
+          { text: 'IGW', pos: new THREE.Vector3(-2.2, 0.8, -4.15) },
+          { text: 'S3 (Outside VPC)', pos: new THREE.Vector3(2.5, 0.85, -4.15) },
+          { text: 'ALB (AZ-a + AZ-b)', pos: new THREE.Vector3(0.95, 0.9, -1.55) },
+          { text: 'NAT (Outbound)', pos: new THREE.Vector3(-3.35, 0.85, -1.55) },
+          { text: 'App-1 (AZ-a)', pos: new THREE.Vector3(-2.15, 1.0, 0.45) },
+          { text: 'App-2 (AZ-b)', pos: new THREE.Vector3(2.15, 1.0, 0.45) },
+          { text: 'RDS Primary', pos: new THREE.Vector3(-2.15, 0.95, 2.55) },
+          { text: 'RDS Standby', pos: new THREE.Vector3(2.15, 0.95, 2.55) },
         ];
         const labelEls = labelSpecs.map((spec) => {
           const el = document.createElement('div');
@@ -2018,11 +2018,11 @@
         }
 
         // Drag to rotate + Click layer to explode + Hover inspector
-        let rotY = -0.18;
-        let rotX = 0.04;
+        let rotY = -0.05;
+        let rotX = 0.02;
         let dragging = false;
         let dragStartX = 0;
-        let dragBaseY = -0.18;
+        let dragBaseY = -0.05;
         let dragMoved = false;
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();

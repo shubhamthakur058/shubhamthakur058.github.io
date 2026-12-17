@@ -1546,12 +1546,18 @@ html[data-theme="light"] .tag-row span {
 
 .aws-3d-box {
   position: relative;
-  height: clamp(320px, 42vh, 410px);
+  height: clamp(360px, 48vh, 450px);
   width: 100%;
   border-radius: 14px;
   border: 1px solid var(--border-strong);
   background: radial-gradient(75% 75% at 50% 50%, rgba(245, 158, 11, 0.08) 0%, var(--bg) 75%);
   overflow: hidden;
+}
+
+.aws-3d-box .scene-label {
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  background: rgba(9, 9, 13, 0.9);
 }
 
 .aws-drag-hint {
