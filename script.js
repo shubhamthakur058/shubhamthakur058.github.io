@@ -2252,4 +2252,343 @@
   }
 
   aws3dApi = initAwsArchitecture3D();
+
+  /* -------------------------------------------------------------
+     11. Kubernetes Cluster 3D Topology (#archK8sPanel)
+  ------------------------------------------------------------- */
+  function initK8sArchitecture3D() {
+    const stageBox = document.getElementById('k8sArch3dStage');
+    const mount = document.getElementById('k8sArch3dMount');
+    const labelsHost = document.getElementById('k8sArch3dLabels');
+    const tooltip = document.getElementById('k8sArch3dTooltip');
+    const fallback2d = document.getElementById('k8sArch2dFallback');
+    const modeLabel = document.getElementById('k8s3dModeLabel');
+    const archK8sPanel = document.getElementById('archK8sPanel');
+    const tabAwsBtn = document.getElementById('tabAwsBtn');
+    const tabK8sBtn = document.getElementById('tabK8sBtn');
+
+    if (!stageBox || !mount) return;
+
+    const narrowMq = window.matchMedia('(max-width: 767px)');
+    const lowPower =
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 2);
+
+    const testWebgl = () => {
+      try {
+        const c = document.createElement('canvas');
+        return Boolean(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+      } catch {
+        return false;
+      }
+    };
+
+    if (prefersReducedMotion || narrowMq.matches || lowPower || !testWebgl()) {
+      stageBox.hidden = true;
+      if (fallback2d) fallback2d.hidden = false;
+      if (modeLabel) modeLabel.textContent = prefersReducedMotion ? '2D (Reduced Motion)' : '2D Cluster';
+      return;
+    }
+
+    const readHex = (varName, fallback) => {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return /^#[0-9a-fA-F]{6}$/.test(raw) ? parseInt(raw.slice(1), 16) : fallback;
+    };
+
+    async function bootK8sThree() {
+      try {
+        const THREE = await import('three');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, (mount.clientWidth || 680) / 400, 0.1, 80);
+        camera.position.set(0, 8.8, 10.6);
+        camera.lookAt(0, 0.15, -0.15);
+        camera.updateMatrixWorld();
+
+        const ambient = new THREE.AmbientLight(0xffffff, 1.15);
+        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.65);
+        keyLight.position.set(5, 10, 6);
+        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.9);
+        rimLight.position.set(-5, 5, -4);
+        scene.add(ambient, keyLight, rimLight);
+
+        const worldGroup = new THREE.Group();
+        worldGroup.rotation.y = -0.05;
+        scene.add(worldGroup);
+
+        const interactive = [];
+        const tag = (mesh, k8sKey, title) => {
+          mesh.userData.k8sKey = k8sKey;
+          mesh.userData.title = title;
+          interactive.push(mesh);
+        };
+
+        const cGold = () => readHex('--gold', 0xf59e0b);
+        const cCard = () => readHex('--card', 0x14141b);
+        const cBg = () => readHex('--bg', 0x09090d);
+        const cSilver = () => readHex('--silver', 0xc0c0c0);
+        const cOk = () => readHex('--ok', 0x22c55e);
+
+        // Cluster Base
+        const clusterBase = new THREE.Mesh(
+          new THREE.BoxGeometry(8.8, 0.22, 5.4),
+          new THREE.MeshStandardMaterial({ color: cBg(), metalness: 0.6, roughness: 0.32 })
+        );
+        clusterBase.position.set(0, -0.2, 0.1);
+        clusterBase.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8.84, 0.24, 5.44)), new THREE.LineBasicMaterial({ color: cGold(), transparent: true, opacity: 0.75 })));
+        worldGroup.add(clusterBase);
+
+        // Row 1: Control Plane
+        const cpMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(4.8, 0.44, 0.9),
+          new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.55, roughness: 0.25 })
+        );
+        cpMesh.position.set(0, 0.35, -2.0);
+        cpMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.84, 0.46, 0.94)), new THREE.LineBasicMaterial({ color: cGold() })));
+        tag(cpMesh, 'control-plane', 'Control Plane (API Server · Scheduler · etcd)');
+        worldGroup.add(cpMesh);
+
+        // Row 2: Ingress, Service, Deployment + HPA
+        const makeNetNode = (x, key, title, borderHex) => {
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(1.9, 0.42, 0.75),
+            new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.5, roughness: 0.3 })
+          );
+          m.position.set(x, 0.34, -0.45);
+          m.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.93, 0.44, 0.78)), new THREE.LineBasicMaterial({ color: borderHex })));
+          tag(m, key, title);
+          worldGroup.add(m);
+          return m;
+        };
+        makeNetNode(-2.6, 'ingress', 'Ingress Controller (TLS Routing)', cGold());
+        makeNetNode(0, 'service', 'Kubernetes Services (ClusterIP)', cSilver());
+        makeNetNode(2.6, 'deployment', 'Deployments + HPA (2–5 Pods)', cGold());
+
+        // Row 3: Worker Node 01 & Worker Node 02 + 4 Pods
+        [-2.15, 2.15].forEach((nx, idx) => {
+          const worker = new THREE.Mesh(
+            new THREE.BoxGeometry(3.8, 0.16, 2.0),
+            new THREE.MeshStandardMaterial({ color: 0x191d28, metalness: 0.5, roughness: 0.35 })
+          );
+          worker.position.set(nx, 0.04, 1.55);
+          worker.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.84, 0.18, 2.04)), new THREE.LineBasicMaterial({ color: cSilver(), transparent: true, opacity: 0.45 })));
+          tag(worker, 'worker', idx === 0 ? 'Worker Node 01 (kubelet + containerd)' : 'Worker Node 02 (kubelet + containerd)');
+          worldGroup.add(worker);
+        });
+
+        const makePod = (px, pz, label, capColor) => {
+          const pod = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95, 0.62, 0.75),
+            new THREE.MeshStandardMaterial({ color: cCard(), metalness: 0.45, roughness: 0.28 })
+          );
+          pod.position.set(px, 0.45, pz);
+          const cap = new THREE.Mesh(
+            new THREE.BoxGeometry(0.96, 0.1, 0.76),
+            new THREE.MeshStandardMaterial({ color: capColor, emissive: capColor, emissiveIntensity: 0.75 })
+          );
+          cap.position.y = 0.33;
+          pod.add(cap);
+          tag(pod, 'pod', label);
+          worldGroup.add(pod);
+          return pod;
+        };
+        makePod(-3.0, 1.55, 'Pod: React Web', cOk());
+        makePod(-1.3, 1.55, 'Pod: Spring API #1', 0x60a5fa);
+        makePod(1.3, 1.55, 'Pod: Spring API #2', 0x60a5fa);
+        makePod(3.0, 1.55, 'Pod + PVC: MariaDB', cGold());
+
+        // Animated Traffic Flow Curve: Ingress -> Service -> Spring API -> MariaDB
+        const flowCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-2.6, 0.62, -0.45),
+          new THREE.Vector3(0, 0.62, -0.45),
+          new THREE.Vector3(-1.3, 0.72, 1.55),
+          new THREE.Vector3(1.3, 0.72, 1.55),
+          new THREE.Vector3(3.0, 0.72, 1.55),
+        ]);
+        worldGroup.add(
+          new THREE.Mesh(
+            new THREE.TubeGeometry(flowCurve, 44, 0.028, 8, false),
+            new THREE.MeshBasicMaterial({ color: cGold(), transparent: true, opacity: 0.65 })
+          )
+        );
+        const pkt1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: cGold() }));
+        const pkt2 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: cSilver() }));
+        worldGroup.add(pkt1, pkt2);
+
+        // Projected DOM Labels
+        const k8sLabelSpecs = [
+          { text: 'Control Plane', pos: new THREE.Vector3(0, 0.85, -2.35) },
+          { text: 'Ingress', pos: new THREE.Vector3(-2.6, 0.85, -0.75) },
+          { text: 'Services', pos: new THREE.Vector3(0, 0.85, -0.75) },
+          { text: 'Deploy + HPA', pos: new THREE.Vector3(2.6, 0.85, -0.75) },
+          { text: 'React Web', pos: new THREE.Vector3(-3.0, 1.0, 1.7) },
+          { text: 'API #1', pos: new THREE.Vector3(-1.3, 1.0, 1.7) },
+          { text: 'API #2', pos: new THREE.Vector3(1.3, 1.0, 1.7) },
+          { text: 'MariaDB + PVC', pos: new THREE.Vector3(3.0, 1.0, 1.7) },
+        ];
+        const labelEls = k8sLabelSpecs.map((spec) => {
+          const el = document.createElement('div');
+          el.className = 'scene-label';
+          el.textContent = spec.text;
+          labelsHost?.appendChild(el);
+          return { ...spec, el };
+        });
+
+        function updateLabels() {
+          if (!labelsHost) return;
+          const w = mount.clientWidth || 680;
+          const h = mount.clientHeight || 400;
+          const tmp = new THREE.Vector3();
+          labelEls.forEach((item) => {
+            tmp.copy(item.pos).applyMatrix4(worldGroup.matrixWorld).project(camera);
+            item.el.style.left = `${Math.min(w - 50, Math.max(50, (tmp.x * 0.5 + 0.5) * w))}px`;
+            item.el.style.top = `${Math.min(h - 18, Math.max(18, (-tmp.y * 0.5 + 0.5) * h))}px`;
+          });
+        }
+
+        // Drag to rotate + Click node to inspect
+        let rotY = -0.05;
+        let dragging = false;
+        let dragStartX = 0;
+        let dragBaseY = -0.05;
+        let dragMoved = false;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        mount.style.cursor = 'grab';
+        mount.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragBaseY = rotY;
+          mount.style.cursor = 'grabbing';
+        });
+        window.addEventListener('pointerup', () => {
+          if (!dragging) return;
+          dragging = false;
+          mount.style.cursor = 'grab';
+        });
+        mount.addEventListener('pointermove', (e) => {
+          const rect = mount.getBoundingClientRect();
+          if (dragging) {
+            const dx = e.clientX - dragStartX;
+            if (Math.abs(dx) > 4) dragMoved = true;
+            rotY = Math.max(-0.9, Math.min(0.85, dragBaseY + dx * 0.006));
+            return;
+          }
+          if (tooltip) {
+            pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(interactive, false);
+            if (hits.length && hits[0].object.userData.title) {
+              tooltip.textContent = hits[0].object.userData.title;
+              tooltip.hidden = false;
+            } else {
+              tooltip.hidden = true;
+            }
+          }
+        });
+        mount.addEventListener('click', (e) => {
+          if (dragMoved) return;
+          const rect = mount.getBoundingClientRect();
+          pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactive, false);
+          if (hits.length && hits[0].object.userData.k8sKey) {
+            document.querySelector(`[data-k8s="${hits[0].object.userData.k8sKey}"]`)?.click();
+          }
+        });
+
+        let renderer = null;
+        let rafId = 0;
+        let isMounted = false;
+        let lastTime = performance.now();
+        let waveT = 0;
+
+        function mountK8sRenderer() {
+          if (isMounted) return;
+          const w = mount.clientWidth || 680;
+          const h = mount.clientHeight || 400;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          mount.innerHTML = '';
+          mount.appendChild(renderer.domElement);
+          isMounted = true;
+          lastTime = performance.now();
+          if (!rafId) rafId = requestAnimationFrame(animateK8s);
+        }
+
+        function unmountK8sRenderer() {
+          if (!isMounted) return;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          try {
+            renderer?.dispose();
+            renderer?.forceContextLoss();
+          } catch {}
+          if (renderer?.domElement?.parentNode === mount) {
+            mount.removeChild(renderer.domElement);
+          }
+          renderer = null;
+          isMounted = false;
+        }
+
+        window.addEventListener('resize', () => {
+          if (!renderer) return;
+          const nw = mount.clientWidth || 680;
+          const nh = mount.clientHeight || 400;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        });
+
+        function animateK8s(now) {
+          rafId = 0;
+          if (!isMounted || document.hidden || !renderer) return;
+          const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+          lastTime = now;
+          waveT += dt;
+
+          worldGroup.rotation.y += (rotY - worldGroup.rotation.y) * 0.1;
+          const u1 = Math.max(0.001, Math.min(0.999, (waveT * 0.25) % 1));
+          const u2 = Math.max(0.001, Math.min(0.999, (waveT * 0.25 + 0.5) % 1));
+          pkt1.position.copy(flowCurve.getPointAt(u1));
+          pkt2.position.copy(flowCurve.getPointAt(u2));
+
+          worldGroup.updateMatrixWorld();
+          updateLabels();
+          renderer.render(scene, camera);
+          rafId = requestAnimationFrame(animateK8s);
+        }
+
+        webglManager.register('k8s', stageBox, {
+          activate: () => mountK8sRenderer(),
+          deactivate: () => unmountK8sRenderer(),
+          enabled: !archK8sPanel?.hidden && !narrowMq.matches,
+        });
+
+        tabAwsBtn?.addEventListener('click', () => webglManager.setEnabled('k8s', false));
+        tabK8sBtn?.addEventListener('click', () => webglManager.setEnabled('k8s', true));
+
+        narrowMq.addEventListener('change', (e) => {
+          const isNarrow = e.matches;
+          stageBox.hidden = isNarrow;
+          if (fallback2d) fallback2d.hidden = !isNarrow;
+          webglManager.setEnabled('k8s', !isNarrow && !archK8sPanel?.hidden);
+        });
+      } catch {
+        stageBox.hidden = true;
+        if (fallback2d) fallback2d.hidden = false;
+        if (modeLabel) modeLabel.textContent = '2D Cluster';
+      }
+    }
+
+    bootK8sThree();
+  }
+
+  initK8sArchitecture3D();
 })();

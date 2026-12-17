@@ -723,7 +723,17 @@
 
         <div class="arch-panel card" id="archK8sPanel" hidden>
           <div class="arch-layout">
-            <div class="iso-stage" aria-label="Interactive Kubernetes cluster topology">
+            <div class="aws-stage-col">
+              <!-- 3D Three.js Kubernetes Cluster Stage (Desktop WebGL) -->
+              <div class="aws-3d-box" id="k8sArch3dStage" aria-label="Interactive 3D Kubernetes Cluster Topology">
+                <div id="k8sArch3dMount" class="k8s-canvas-mount" aria-hidden="true"></div>
+                <div id="k8sArch3dLabels" class="hero-3d-labels" aria-hidden="true"></div>
+                <div id="k8sArch3dTooltip" class="k8s-tooltip" hidden></div>
+                <span class="aws-drag-hint mono">Drag to rotate · Click node to inspect</span>
+              </div>
+
+              <!-- 2D Fallback (Mobile / Reduced Motion / No WebGL) -->
+              <div class="iso-stage" id="k8sArch2dFallback" aria-label="Interactive Kubernetes cluster topology" hidden>
               <div class="k8s-plane">
                 <button type="button" class="iso-node iso-accent is-selected" data-k8s="control-plane">
                   <span class="iso-tag mono">CONTROL PLANE</span>
@@ -764,6 +774,15 @@
                       <button type="button" class="iso-node" data-k8s="pod"><span class="iso-tag mono">POD + PVC</span><strong>MariaDB</strong></button>
                     </div>
                   </div>
+                </div>
+              </div>
+              </div>
+
+              <div class="stage-telemetry-strip aws-trace-strip">
+                <div class="telemetry-meta">
+                  <span class="health-tag is-ok">Cluster Healthy (2 Nodes)</span>
+                  <span class="sim-status">Live Flow: Ingress → Service → Deployment Pods → MariaDB PVC</span>
+                  <span class="mode-badge" id="k8s3dModeLabel">Three.js 3D</span>
                 </div>
               </div>
             </div>
@@ -994,7 +1013,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 
 </html>
