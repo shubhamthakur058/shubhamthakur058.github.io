@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script type="importmap">
   {
     "imports": {
@@ -419,11 +419,31 @@
         </article>
 
         <div class="projects-grid">
-          <article class="card project-card">
+          <article class="card project-card reveal tilt-card">
             <span class="card-kicker">CI/CD Pipeline</span>
             <h3>Jenkins + SonarQube + AWS S3 Pipeline</h3>
             <p class="muted">Webhook-triggered Groovy pipeline enforcing SonarQube Quality Gates before uploading Maven
               artifacts to Amazon S3.</p>
+            <div class="mini-diagram">
+              <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Developer to GitHub to Jenkins to SonarQube to Maven Build to AWS S3 to Deployment">
+                <defs>
+                  <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  </marker>
+                </defs>
+                <rect x="8" y="8" width="114" height="36" rx="7" class="svg-pedestal"/><text x="65" y="30" text-anchor="middle" class="svg-sm">Developer → GitHub</text>
+                <line x1="122" y1="26" x2="152" y2="26" class="flow-line" marker-end="url(#arr1)"/>
+                <rect x="156" y="8" width="116" height="36" rx="7" class="svg-pedestal svg-pedestal-gold"/><text x="214" y="30" text-anchor="middle" class="svg-sm">Jenkins CI</text>
+                <path d="M 214 44 L 214 60 L 65 60 L 65 72" fill="none" class="flow-line" marker-end="url(#arr1)"/>
+                <rect x="8" y="76" width="114" height="36" rx="7" class="svg-pedestal"/><text x="65" y="98" text-anchor="middle" class="svg-sm">SonarQube Gate</text>
+                <line x1="122" y1="94" x2="152" y2="94" class="flow-line" marker-end="url(#arr1)"/>
+                <rect x="156" y="76" width="116" height="36" rx="7" class="svg-pedestal"/><text x="214" y="98" text-anchor="middle" class="svg-sm">Maven Build</text>
+                <path d="M 214 112 L 214 128 L 65 128 L 65 140" fill="none" class="flow-line" marker-end="url(#arr1)"/>
+                <rect x="8" y="144" width="114" height="34" rx="7" class="svg-pedestal svg-pedestal-gold"/><text x="65" y="165" text-anchor="middle" class="svg-sm">AWS S3</text>
+                <line x1="122" y1="161" x2="152" y2="161" class="flow-line" marker-end="url(#arr1)"/>
+                <rect x="156" y="144" width="116" height="34" rx="7" class="svg-pedestal"/><text x="214" y="165" text-anchor="middle" class="svg-sm">Deployment</text>
+              </svg>
+            </div>
             <div class="tag-row">
               <span>Jenkins</span><span>Groovy</span><span>SonarQube</span><span>Maven</span><span>AWS S3</span>
             </div>
@@ -431,11 +451,27 @@
               class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
           </article>
 
-          <article class="card project-card">
+          <article class="card project-card reveal tilt-card">
             <span class="card-kicker">Kubernetes</span>
             <h3>Three-Tier App on Kubernetes</h3>
             <p class="muted">React, Spring Boot, and MariaDB stack using Deployments, Services, Ingress, ConfigMaps,
               Secrets, PVCs, and HPA autoscaling.</p>
+            <div class="mini-diagram">
+              <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Ingress to Frontend to Backend API to Database on Kubernetes">
+                <defs>
+                  <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  </marker>
+                </defs>
+                <rect x="14" y="6" width="252" height="36" rx="7" class="svg-pedestal"/><text x="140" y="28" text-anchor="middle" class="svg-sm">Ingress / Service (NodePort)</text>
+                <line x1="140" y1="42" x2="140" y2="54" class="flow-line" marker-end="url(#arr2)"/>
+                <rect x="14" y="58" width="252" height="36" rx="7" class="svg-pedestal svg-pedestal-gold"/><text x="140" y="80" text-anchor="middle" class="svg-sm">Frontend (React Deployment)</text>
+                <line x1="140" y1="94" x2="140" y2="106" class="flow-line" marker-end="url(#arr2)"/>
+                <rect x="14" y="110" width="252" height="36" rx="7" class="svg-pedestal svg-pedestal-gold"/><text x="140" y="132" text-anchor="middle" class="svg-sm">Backend API (HPA 2–5 · ConfigMap)</text>
+                <line x1="140" y1="146" x2="140" y2="154" class="flow-line" marker-end="url(#arr2)"/>
+                <rect x="14" y="156" width="252" height="24" rx="6" class="svg-pedestal"/><text x="140" y="172" text-anchor="middle" class="svg-xs">MariaDB Database (PVC + Secret)</text>
+              </svg>
+            </div>
             <div class="tag-row">
               <span>Kubernetes</span><span>Docker</span><span>HPA</span><span>PVC</span><span>ConfigMap</span>
             </div>
@@ -443,11 +479,27 @@
               class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
           </article>
 
-          <article class="card project-card">
+          <article class="card project-card reveal tilt-card">
             <span class="card-kicker">Terraform IaC</span>
             <h3>Modular AWS Infrastructure</h3>
             <p class="muted">Reusable Terraform modules provisioning an isolated AWS VPC, Application Load Balancer, and
               Auto Scaling Group with Launch Templates.</p>
+            <div class="mini-diagram">
+              <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Terraform provisioning AWS VPC, ALB, Auto Scaling Group, and EC2">
+                <defs>
+                  <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  </marker>
+                </defs>
+                <rect x="14" y="6" width="252" height="36" rx="7" class="svg-pedestal svg-pedestal-gold"/><text x="140" y="28" text-anchor="middle" class="svg-sm">Terraform Modular IaC</text>
+                <line x1="140" y1="42" x2="140" y2="54" class="flow-line" marker-end="url(#arr3)"/>
+                <rect x="14" y="58" width="252" height="36" rx="7" class="svg-pedestal"/><text x="140" y="80" text-anchor="middle" class="svg-sm">AWS VPC (Subnets + Sec Groups)</text>
+                <line x1="140" y1="94" x2="140" y2="106" class="flow-line" marker-end="url(#arr3)"/>
+                <rect x="14" y="110" width="252" height="36" rx="7" class="svg-pedestal"/><text x="140" y="132" text-anchor="middle" class="svg-sm">ALB (Path-Based Routing)</text>
+                <line x1="140" y1="146" x2="140" y2="154" class="flow-line" marker-end="url(#arr3)"/>
+                <rect x="14" y="156" width="252" height="24" rx="6" class="svg-pedestal svg-pedestal-gold"/><text x="140" y="172" text-anchor="middle" class="svg-xs">Auto Scaling Group + EC2 (user_data)</text>
+              </svg>
+            </div>
             <div class="tag-row"><span>Terraform</span><span>AWS
                 VPC</span><span>ALB</span><span>ASG</span><span>Bash</span></div>
             <a href="https://github.com/shubhamthakur143/Terraform-eg" target="_blank" rel="noopener noreferrer"
@@ -699,6 +751,7 @@
             <button type="button" class="filter-pill" data-filter="cicd">CI/CD &amp; IaC</button>
             <button type="button" class="filter-pill" data-filter="k8s">Containers &amp; K8s</button>
             <button type="button" class="filter-pill" data-filter="monitoring">Observability</button>
+            <button type="button" class="filter-pill" data-filter="linux">Linux &amp; Scripting</button>
           </div>
         </div>
 
@@ -722,10 +775,14 @@
                 Ingress</span><span>HPA</span><span>PVC</span></div>
           </article>
           <article class="card skill-card" data-category="monitoring">
-            <h3>Monitoring &amp; Linux</h3>
+            <h3>Monitoring &amp; Observability</h3>
             <div class="tag-row"><span>Prometheus</span><span>Grafana</span><span>Loki</span><span>Tempo
-                (Learning)</span><span>Amazon Linux 2023</span><span>Ubuntu</span><span>Bash</span><span>Python</span>
-            </div>
+                (Learning)</span><span>Alerts &amp; Dashboards</span></div>
+          </article>
+          <article class="card skill-card" data-category="linux">
+            <h3>Linux &amp; Scripting</h3>
+            <div class="tag-row"><span>Amazon Linux 2023</span><span>Ubuntu</span><span>Apache &amp;
+                Nginx</span><span>PM2 &amp; Certbot</span><span>Bash</span><span>Python</span></div>
           </article>
         </div>
 
@@ -820,7 +877,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 
 </html>
