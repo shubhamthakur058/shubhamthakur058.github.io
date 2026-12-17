@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <script type="importmap">
   {
     "imports": {
@@ -327,44 +327,32 @@
     <!-- Gold Particle Wave & About Me Section -->
     <section class="section about-section" id="about">
       <canvas id="waveCanvas" class="wave-canvas" aria-hidden="true"></canvas>
-      <div class="container about-grid">
+      <div class="about-container">
         <div class="about-head">
           <h2>About <span class="gold">Me</span></h2>
           <p class="about-lead">Turning complex cloud infrastructure into simple, reliable, automated solutions.</p>
-          <div class="about-portrait-wrap">
-            <figure class="about-portrait-card">
-              <img src="assets/profile.jpg" alt="Shubham Thakur — DevOps Engineer" width="320" height="320" class="about-portrait-img" />
-            </figure>
-            <div class="about-portrait-cap">
-              <strong>Shubham Thakur</strong>
-              <span class="muted">DevOps Engineer · Indore, India</span>
-              <div class="about-meta-pills mono">
-                <span>AWS</span><span>Kubernetes</span><span>Terraform</span><span>AI-SRE</span>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <div class="card about-card">
-          <p class="about-intro">
-            <strong>BCA graduate (July 2026)</strong> and <strong>DevOps Engineer</strong> focused on reliable AWS infrastructure, automated CI/CD delivery, and observable Kubernetes workloads.
-          </p>
-          <ul class="about-bullets">
-            <li><strong>AWS &amp; Linux Ops:</strong> Manage multi-account production/staging EC2 environments, Apache, Nginx, PM2, Route 53 DNS, and automated Certbot SSL renewals.</li>
-            <li><strong>DuoOps AI-SRE:</strong> Built and deployed <code>duoops.com</code> for automated alert triage, telemetry correlation (Prometheus/Loki/Tempo), and human-approved remediation.</li>
-            <li><strong>IaC &amp; FinOps:</strong> Designed reusable Terraform modules (VPC, ALB, ASG), Jenkins/GitHub Actions pipelines, and audits identifying <strong>29–36% estimated savings</strong>.</li>
-          </ul>
-          <div class="about-highlights">
-            <div><strong class="gold">Cloud &amp; Linux</strong><span>EC2, VPC, S3, CloudFront, Route 53, IAM, RDS, SELinux &amp; Bash</span></div>
-            <div><strong class="gold">Automation &amp; K8s</strong><span>GitHub Actions, Jenkins, Terraform, Docker, Kubernetes &amp; HPA</span></div>
-            <div><strong class="gold">Observability &amp; SRE</strong><span>Prometheus, Grafana, Loki, Tempo, Beszel &amp; Incident Triage</span></div>
-            <div><strong class="gold">FinOps &amp; Security</strong><span>Multi-Account Cost Audits, SSL/TLS Automation &amp; Least-Privilege IAM</span></div>
-          </div>
-          <div class="metrics-inline">
-            <div><strong class="gold">9+</strong><span>Cloud Instances</span></div>
-            <div><strong class="gold">3</strong><span>AWS Accounts</span></div>
-            <div><strong class="gold">29–36%</strong><span>Est. Audit Savings</span></div>
-            <div><strong class="gold">12-Stage</strong><span>AI-SRE Pipeline</span></div>
+        <div class="about-grid">
+          <figure class="about-portrait-card">
+            <img src="assets/profile.jpg" alt="Shubham Thakur — DevOps Engineer" width="320" height="320" class="about-portrait-img" />
+          </figure>
+
+          <div class="card about-card">
+            <p class="about-intro">
+              <strong>BCA graduate (July 2026)</strong> and <strong>DevOps Engineer</strong> focused on reliable AWS infrastructure, automated CI/CD delivery, and observable Kubernetes workloads.
+            </p>
+            <ul class="about-bullets">
+              <li><strong>AWS &amp; Linux Ops:</strong> Manage multi-account production/staging EC2 environments, Apache, Nginx, PM2, Route 53 DNS, and automated Certbot SSL renewals.</li>
+              <li><strong>DuoOps AI-SRE:</strong> Built and deployed <code>duoops.com</code> for automated alert triage, telemetry correlation (Prometheus/Loki/Tempo), and human-approved remediation.</li>
+              <li><strong>IaC &amp; FinOps:</strong> Designed reusable Terraform modules (VPC, ALB, ASG), Jenkins/GitHub Actions pipelines, and audits identifying <strong>29–36% estimated savings</strong>.</li>
+            </ul>
+            <div class="metrics-inline">
+              <div><strong class="gold">9+</strong><span>Cloud Instances</span></div>
+              <div><strong class="gold">3</strong><span>AWS Accounts</span></div>
+              <div><strong class="gold">29–36%</strong><span>Est. Audit Savings</span></div>
+              <div><strong class="gold">12-Stage</strong><span>AI-SRE Pipeline</span></div>
+            </div>
           </div>
         </div>
       </div>
