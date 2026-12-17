@@ -389,11 +389,22 @@
   function positionGlassPanels(focusIdx) {
     glassPanels.forEach((panel, idx) => {
       const offset = idx - focusIdx;
-      const tx = offset * 226;
+      let tx = offset * 226;
+      let scale = 1;
+      let op = 1;
+      if (offset < 0) {
+        // Stack/compress completed stages neatly on the left without clipping off-screen
+        tx = -220 + (offset + 1) * 34;
+        scale = Math.max(0.8, 0.9 - Math.abs(offset) * 0.03);
+        op = Math.max(0.38, 0.68 - Math.abs(offset) * 0.08);
+      } else if (offset > 0) {
+        tx = offset * 226;
+        scale = Math.max(0.88, 1 - offset * 0.04);
+        op = Math.max(0.48, 1 - offset * 0.16);
+      }
       const tz = Math.max(2, 42 - Math.abs(offset) * 10);
       const ry = Math.max(-18, Math.min(18, -offset * 6));
-      const op = Math.max(0.45, 1 - Math.abs(offset) * 0.16);
-      panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg)`;
+      panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg) scale(${scale})`;
       panel.style.zIndex = String(10 - Math.abs(offset));
       panel.style.opacity = String(op);
       panel.classList.toggle('is-active', idx === focusIdx);
