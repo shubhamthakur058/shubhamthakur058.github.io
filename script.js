@@ -572,7 +572,24 @@
     }
   }
 
-  /* Subtle card hover handled cleanly via CSS without subpixel transform blur */
+  if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const rect = card.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card.classList.add('is-tilting');
+        card.style.setProperty('--lx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--ly', `${(e.clientY - rect.top).toFixed(1)}px`);
+        card.style.transform = `perspective(1000px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.transform = '';
+      });
+    });
+  }
 
   /* -------------------------------------------------------------
      7. Contact Copy & Form Handler

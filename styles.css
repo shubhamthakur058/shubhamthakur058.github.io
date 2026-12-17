@@ -776,6 +776,50 @@ html[data-theme="light"] .stage-canvas-box {
   position: relative;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .tilt-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      280px circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(255, 255, 255, 0.065),
+      rgba(245, 158, 11, 0.04) 45%,
+      transparent 72%
+    );
+    transition: opacity 0.24s ease;
+  }
+
+  .tilt-card.is-tilting::after {
+    opacity: 1;
+  }
+
+  .tilt-card h3,
+  .tilt-card .card-kicker {
+    transform: translateZ(18px);
+  }
+
+  .tilt-card .mini-diagram {
+    transform: translateZ(28px);
+  }
+
+  .tilt-card .tag-row {
+    transform: translateZ(12px);
+  }
+
+  .tilt-card .card-btn {
+    transform: translateZ(20px);
+  }
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(16px);
