@@ -347,11 +347,11 @@ html[data-theme="light"] .ambient-bg {
 }
 
 .hero {
-  min-height: 100dvh;
-  padding: 76px 0 28px;
+  min-height: calc(100dvh - 68px);
+  padding: 24px 0 28px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 body {
