@@ -1150,9 +1150,15 @@ html[data-theme="light"] .terminal-bar {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   align-items: stretch;
-  gap: 24px;
+  gap: clamp(32px, 3.6vw, 52px);
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .about-head {
