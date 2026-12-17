@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
   <script type="importmap">
   {
     "imports": {
@@ -344,15 +344,14 @@
         </div>
 
         <div class="card about-card">
-          <p>
-            BCA graduate (July 2026) and DevOps Engineer managing multi-account production and staging AWS infrastructure with hands-on Linux administration (Amazon Linux 2023 &amp; Ubuntu), Apache/Nginx/PM2 troubleshooting, Route 53 DNS, and automated Certbot SSL renewals.
+          <p class="about-intro">
+            <strong>BCA graduate (July 2026)</strong> and <strong>DevOps Engineer</strong> focused on reliable AWS infrastructure, automated CI/CD delivery, and observable Kubernetes workloads.
           </p>
-          <p>
-            Built and deployed the <strong>DuoOps AI-SRE Agent</strong> (<code>duoops.com</code>) to automate alert triage, diagnostic collection, and root-cause analysis across Kubernetes, Prometheus, Loki, and Tempo while keeping remediation human-approved.
-          </p>
-          <p>
-            Designed reusable Terraform IaC modules (VPC, ALB, ASG), webhook-driven Jenkins + SonarQube + AWS S3 pipelines, and GitHub Actions workflows — and conducted multi-account AWS FinOps audits identifying <strong>29–36% estimated potential monthly savings</strong>.
-          </p>
+          <ul class="about-bullets">
+            <li><strong>AWS &amp; Linux Ops:</strong> Manage multi-account production/staging EC2 environments, Apache, Nginx, PM2, Route 53 DNS, and automated Certbot SSL renewals.</li>
+            <li><strong>DuoOps AI-SRE:</strong> Built and deployed <code>duoops.com</code> for automated alert triage, telemetry correlation (Prometheus/Loki/Tempo), and human-approved remediation.</li>
+            <li><strong>IaC &amp; FinOps:</strong> Designed reusable Terraform modules (VPC, ALB, ASG), Jenkins/GitHub Actions pipelines, and audits identifying <strong>29–36% estimated savings</strong>.</li>
+          </ul>
           <div class="about-highlights">
             <div><strong class="gold">Cloud &amp; Linux</strong><span>EC2, VPC, S3, CloudFront, Route 53, IAM, RDS, SELinux &amp; Bash</span></div>
             <div><strong class="gold">Automation &amp; K8s</strong><span>GitHub Actions, Jenkins, Terraform, Docker, Kubernetes &amp; HPA</span></div>

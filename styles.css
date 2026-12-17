@@ -1150,15 +1150,35 @@ html[data-theme="light"] .terminal-bar {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  align-items: stretch;
-  gap: clamp(32px, 3.6vw, 52px);
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 3.2vw, 44px);
 }
 
 .about-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 14px;
+}
+
+.about-intro {
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.about-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.about-bullets li strong,
+.about-bullets li code {
+  color: var(--text);
 }
 
 .about-head {
@@ -1238,20 +1258,20 @@ html[data-theme="light"] .terminal-bar {
 }
 
 .about-highlights {
-  margin-top: 16px;
+  margin-top: 2px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .about-highlights > div {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: var(--bg);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .about-highlights strong {
