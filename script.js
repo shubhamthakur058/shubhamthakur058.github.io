@@ -692,6 +692,58 @@
       }
     }
 
+    // Big Moment 2: Experience timeline line draw + alternating 3D card swing
+    const timeline = document.querySelector('#experience .timeline');
+    const timelineLine = timeline?.querySelector('.timeline-line');
+    const expItems = gsap.utils.toArray('#experience .exp-item');
+    if (timeline && timelineLine) {
+      timeline.classList.add('has-gsap');
+      gsap.from(timelineLine, {
+        scaleY: 0,
+        duration: 0.75,
+        ease: 'power2.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: timeline,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    }
+    if (expItems.length) {
+      expItems.forEach((item, idx) => {
+        if (isMobileViewport) {
+          gsap.from(item, {
+            y: 20,
+            opacity: 0,
+            duration: 0.5,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 86%',
+              once: true,
+            },
+          });
+        } else {
+          const fromLeft = idx % 2 === 0;
+          gsap.from(item, {
+            x: fromLeft ? -36 : 36,
+            rotationY: fromLeft ? -6 : 6,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 85%',
+              once: true,
+            },
+          });
+        }
+      });
+    }
+
     ScrollTrigger.refresh();
   }
 

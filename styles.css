@@ -1978,6 +1978,27 @@ html[data-theme="light"] .tag-row span {
   gap: 16px;
   padding-left: 24px;
   border-left: 2px solid rgba(215, 172, 97, 0.35);
+  perspective: 900px;
+}
+
+.timeline-line {
+  display: none;
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold), rgba(215, 172, 97, 0.35));
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.timeline.has-gsap {
+  border-left-color: transparent;
+}
+
+.timeline.has-gsap .timeline-line {
+  display: block;
 }
 
 .exp-item {
