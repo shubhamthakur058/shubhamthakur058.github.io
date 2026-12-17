@@ -1880,6 +1880,32 @@ html[data-theme="light"] .tag-row span {
   color: var(--silver);
 }
 
+.inspector-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.inspector-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.inspector-pill:hover,
+.inspector-pill.is-selected {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
 @media (max-width: 1024px) {
   .arch-layout,
   .iso-private-grid {

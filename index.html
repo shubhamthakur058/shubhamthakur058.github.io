@@ -24,7 +24,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
   <script type="importmap">
   {
     "imports": {
@@ -713,6 +713,15 @@
               <div class="inspector-meta mono" id="awsInfoMeta">
                 Route: 0.0.0.0/0 → igw-id (Public Subnet Route Table)
               </div>
+              <div class="inspector-pills" role="tablist" aria-label="Select AWS object">
+                <button type="button" class="inspector-pill is-selected" data-aws="igw">IGW</button>
+                <button type="button" class="inspector-pill" data-aws="vpc">VPC</button>
+                <button type="button" class="inspector-pill" data-aws="alb">ALB</button>
+                <button type="button" class="inspector-pill" data-aws="nat">NAT GW</button>
+                <button type="button" class="inspector-pill" data-aws="ec2">EC2 + ASG</button>
+                <button type="button" class="inspector-pill" data-aws="rds">RDS</button>
+                <button type="button" class="inspector-pill" data-aws="s3">S3</button>
+              </div>
               <div class="aws-legend mono">
                 <div><span class="legend-dot is-gold"></span> Inbound Request Path (IGW → ALB → EC2 → RDS)</div>
                 <div><span class="legend-dot is-silver"></span> Outbound Only (Private EC2 → NAT GW → IGW)</div>
@@ -798,6 +807,14 @@
               </p>
               <div class="inspector-meta mono" id="k8sInfoMeta">
                 Components: kube-apiserver · kube-scheduler · controller-manager · etcd
+              </div>
+              <div class="inspector-pills" role="tablist" aria-label="Select Kubernetes object">
+                <button type="button" class="inspector-pill is-selected" data-k8s="control-plane">Control Plane</button>
+                <button type="button" class="inspector-pill" data-k8s="ingress">Ingress</button>
+                <button type="button" class="inspector-pill" data-k8s="service">Services</button>
+                <button type="button" class="inspector-pill" data-k8s="deployment">Deploy + HPA</button>
+                <button type="button" class="inspector-pill" data-k8s="worker">Worker Nodes</button>
+                <button type="button" class="inspector-pill" data-k8s="pod">Pods + PVC</button>
               </div>
             </aside>
           </div>
