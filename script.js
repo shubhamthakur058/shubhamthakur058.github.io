@@ -744,6 +744,87 @@
       });
     }
 
+    // Big Moment 3: Section heading word-by-word mask reveals (desktop), simple fade-up (mobile)
+    const sectionHeadings = gsap.utils.toArray('main section h2');
+    sectionHeadings.forEach((heading) => {
+      if (isMobileViewport) {
+        gsap.from(heading, {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+        return;
+      }
+
+      const fullText = heading.textContent.replace(/\s+/g, ' ').trim();
+      if (!fullText) return;
+      heading.setAttribute('aria-label', fullText);
+
+      const frag = document.createDocumentFragment();
+      const wrapWord = (word) => {
+        const mask = document.createElement('span');
+        mask.className = 'word-mask';
+        mask.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('span');
+        inner.className = 'word-inner';
+        inner.textContent = word;
+        mask.appendChild(inner);
+        return mask;
+      };
+
+      Array.from(heading.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              frag.appendChild(wrapWord(part));
+            }
+          });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const clone = node.cloneNode(false);
+          clone.setAttribute('aria-hidden', 'true');
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              clone.appendChild(document.createTextNode(part));
+            } else {
+              clone.appendChild(wrapWord(part));
+            }
+          });
+          frag.appendChild(clone);
+        }
+      });
+
+      heading.textContent = '';
+      heading.appendChild(frag);
+
+      const wordInners = heading.querySelectorAll('.word-inner');
+      if (wordInners.length) {
+        gsap.from(wordInners, {
+          yPercent: 110,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.055,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      }
+    });
+
     ScrollTrigger.refresh();
   }
 
