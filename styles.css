@@ -1443,21 +1443,6 @@ html[data-theme="light"] .terminal-bar {
 }
 
 /* About Me & Wave Backdrop */
-body {
-  background-image:
-    linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%),
-    url("assets/hero-bg.jpg");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-
-html[data-theme="light"] body {
-  background-image:
-    linear-gradient(180deg, rgba(249, 248, 246, 0.8) 0%, rgba(249, 248, 246, 0.85) 50%, rgba(249, 248, 246, 0.88) 100%),
-    url("assets/hero-bg.jpg");
-}
-
 .about-section {
   overflow: hidden;
   border-top: 1px solid var(--border);
