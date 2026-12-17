@@ -358,6 +358,21 @@ html[data-theme="light"] .ambient-bg {
   background-position: center;
 }
 
+body {
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.84) 50%, rgba(8, 8, 8, 0.88) 100%),
+    url("assets/hero-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.92) 50%, rgba(249, 248, 246, 0.94) 100%),
+    url("assets/hero-bg.jpg");
+}
+
 .about-section {
   padding: 104px 0;
   background-image:
@@ -367,7 +382,22 @@ html[data-theme="light"] .ambient-bg {
   background-position: center;
 }
 
-html[data-theme="light"] .about-section {
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.84) 50%, rgba(8, 8, 8, 0.88) 100%),
+    url("assets/hero-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.92) 50%, rgba(249, 248, 246, 0.94) 100%),
+    url("assets/hero-bg.jpg");
+}
+
+.about-section {
   background-image:
     linear-gradient(180deg, var(--bg) 0%, rgba(249, 248, 246, 0.9) 25%, rgba(249, 248, 246, 0.92) 75%, var(--bg) 100%),
     url("assets/hero-bg.jpg");
@@ -1323,6 +1353,21 @@ html[data-theme="light"] .terminal-bar {
 }
 
 /* About Me & Wave Backdrop */
+body {
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.84) 50%, rgba(8, 8, 8, 0.88) 100%),
+    url("assets/hero-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.92) 50%, rgba(249, 248, 246, 0.94) 100%),
+    url("assets/hero-bg.jpg");
+}
+
 .about-section {
   overflow: hidden;
   border-top: 1px solid var(--border);
