@@ -582,11 +582,22 @@
         card.classList.add('is-tilting');
         card.style.setProperty('--lx', `${(e.clientX - rect.left).toFixed(1)}px`);
         card.style.setProperty('--ly', `${(e.clientY - rect.top).toFixed(1)}px`);
-        card.style.transform = `perspective(1000px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) translateY(-2px)`;
+        // Crisp integer pixel parallax + directional 3D shadow (zero rotateX/rotateY text blur!)
+        const px = Math.round(nx * 6);
+        const py = Math.round(ny * 6 - 3);
+        const sx = Math.round(-nx * 18);
+        const sy = Math.round(-ny * 14 + 14);
+        card.style.setProperty('--px', `${px}px`);
+        card.style.setProperty('--py', `${py}px`);
+        card.style.setProperty('--dx', `${sx}px`);
+        card.style.setProperty('--dy', `${sy}px`);
+        card.style.transform = 'translate3d(0, -4px, 0)';
+        card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(245, 158, 11, 0.42)`;
       });
       card.addEventListener('pointerleave', () => {
         card.classList.remove('is-tilting');
         card.style.transform = '';
+        card.style.boxShadow = '';
       });
     });
   }

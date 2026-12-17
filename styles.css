@@ -778,8 +778,7 @@ html[data-theme="light"] .stage-canvas-box {
 
 @media (hover: hover) and (pointer: fine) {
   .tilt-card {
-    transform-style: preserve-3d;
-    transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.22s ease-out;
   }
 
   .tilt-card::after {
@@ -790,9 +789,9 @@ html[data-theme="light"] .stage-canvas-box {
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(
-      280px circle at var(--lx, 50%) var(--ly, 50%),
-      rgba(255, 255, 255, 0.065),
-      rgba(245, 158, 11, 0.04) 45%,
+      300px circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(245, 158, 11, 0.12),
+      rgba(192, 192, 192, 0.05) 45%,
       transparent 72%
     );
     transition: opacity 0.24s ease;
@@ -802,21 +801,19 @@ html[data-theme="light"] .stage-canvas-box {
     opacity: 1;
   }
 
-  .tilt-card h3,
-  .tilt-card .card-kicker {
-    transform: translateZ(18px);
-  }
-
   .tilt-card .mini-diagram {
-    transform: translateZ(28px);
+    transition: transform 0.22s ease-out, box-shadow 0.22s ease-out, border-color 0.22s ease-out;
   }
 
-  .tilt-card .tag-row {
-    transform: translateZ(12px);
+  .tilt-card.is-tilting .mini-diagram {
+    border-color: rgba(245, 158, 11, 0.55);
+    box-shadow: var(--dx, 0px) var(--dy, 8px) 24px rgba(0, 0, 0, 0.26);
+    transform: translate3d(var(--px, 0px), var(--py, -3px), 0);
   }
 
-  .tilt-card .card-btn {
-    transform: translateZ(20px);
+  .tilt-card.is-tilting .svg-pedestal-gold {
+    stroke: #FBBF24;
+    stroke-width: 2.2;
   }
 }
 
