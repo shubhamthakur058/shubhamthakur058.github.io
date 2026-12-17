@@ -429,6 +429,24 @@
     });
   });
 
+  // Auto-advance DuoOps stages smoothly when idle (pauses on hover/click)
+  const duoDepthStage = document.getElementById('duoDepthStage');
+  if (!prefersReducedMotion && duoStageOrder?.length && typeof selectDuoStage === 'function') {
+    let duoAutoIdx = 0;
+    let duoPaused = false;
+    const pauseDuo = () => { duoPaused = true; };
+    const resumeDuo = () => { duoPaused = false; };
+    duoDepthStage?.addEventListener('mouseenter', pauseDuo);
+    duoDepthStage?.addEventListener('mouseleave', resumeDuo);
+    duoStagesEl?.addEventListener('mouseenter', pauseDuo);
+    duoStagesEl?.addEventListener('mouseleave', resumeDuo);
+    setInterval(() => {
+      if (duoPaused || document.hidden) return;
+      duoAutoIdx = (duoAutoIdx + 1) % duoStageOrder.length;
+      selectDuoStage(duoAutoIdx, false);
+    }, 2600);
+  }
+
   /* -------------------------------------------------------------
      6. Skills Category Filter
   ------------------------------------------------------------- */
