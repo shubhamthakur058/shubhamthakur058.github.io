@@ -39,6 +39,8 @@
 
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
   <div class="ambient-bg" aria-hidden="true"></div>
 
   <div id="top" aria-hidden="true"></div>
@@ -46,10 +48,6 @@
   <header class="navbar">
     <div class="container nav-inner">
       <div class="nav-left">
-        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
-          aria-expanded="false" aria-controls="sideDrawer">
-          <span></span><span></span><span></span>
-        </button>
         <a href="#top" class="brand" aria-label="Shubham Thakur Home">
           <img src="assets/profile.jpg" alt="Shubham Thakur" width="36" height="36" class="brand-avatar" />
           <span class="brand-word">Shubham <span class="gold">Thakur</span></span>
@@ -75,6 +73,10 @@
           class="btn btn-gold btn-sm nav-resume" id="navResumeBtn">
           ↓ Download Resume
         </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="sideDrawer">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>

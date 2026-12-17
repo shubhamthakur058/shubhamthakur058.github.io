@@ -152,9 +152,63 @@
     });
   }
 
+  // Optional background demo switcher (?bg=1, ?bg=2, ?bg=3)
+  const bgParam = new URLSearchParams(window.location.search).get('bg');
+  if (bgParam && ['1', '2', '3'].includes(bgParam)) {
+    const applyDemoBg = () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const overlay = isLight
+        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.58) 0%, rgba(249, 248, 246, 0.68) 50%, rgba(249, 248, 246, 0.74) 100%)'
+        : 'linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%)';
+      document.body.style.backgroundImage = `${overlay}, url("assets/bg-demo-${bgParam}.jpg")`;
+    };
+    applyDemoBg();
+    document.getElementById('themeToggle')?.addEventListener('click', () => setTimeout(applyDemoBg, 0));
+  }
+
+  // Custom Champagne Gold circle cursor (desktop fine-pointer only)
+  const cursorRing = document.getElementById('cursorRing');
+  const cursorDot = document.getElementById('cursorDot');
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (cursorRing && cursorDot && !prefersReducedMotion && isDesktopPointer) {
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let cursorVisible = false;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      if (!cursorVisible) {
+        cursorVisible = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        cursorRing.classList.add('is-active');
+        cursorDot.classList.add('is-active');
+      }
+      const interactive = e.target.closest('a, button, input, textarea, .card');
+      cursorRing.classList.toggle('is-hovering', Boolean(interactive));
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      cursorVisible = false;
+      cursorRing.classList.remove('is-active');
+      cursorDot.classList.remove('is-active');
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      requestAnimationFrame(animateCursor);
+    }
+    requestAnimationFrame(animateCursor);
+  }
+
   // Lenis smooth scroll (desktop fine-pointer only, disabled on touch & reduced motion)
   let lenisInstance = null;
-  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (typeof window.Lenis !== 'undefined' && !prefersReducedMotion && isDesktopPointer) {
     lenisInstance = new window.Lenis({
       lerp: 0.08,
@@ -335,11 +389,22 @@
   function positionGlassPanels(focusIdx) {
     glassPanels.forEach((panel, idx) => {
       const offset = idx - focusIdx;
-      const tx = offset * 226;
+      let tx = offset * 226;
+      let scale = 1;
+      let op = 1;
+      if (offset < 0) {
+        // Staggered stack on the left with full crisp opacity
+        tx = -220 + (offset + 1) * 34;
+        scale = Math.max(0.8, 0.9 - Math.abs(offset) * 0.03);
+        op = 1;
+      } else if (offset > 0) {
+        tx = offset * 226;
+        scale = Math.max(0.88, 1 - offset * 0.04);
+        op = Math.max(0.48, 1 - offset * 0.16);
+      }
       const tz = Math.max(2, 42 - Math.abs(offset) * 10);
       const ry = Math.max(-18, Math.min(18, -offset * 6));
-      const op = Math.max(0.45, 1 - Math.abs(offset) * 0.16);
-      panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg)`;
+      panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg) scale(${scale})`;
       panel.style.zIndex = String(10 - Math.abs(offset));
       panel.style.opacity = String(op);
       panel.classList.toggle('is-active', idx === focusIdx);
@@ -388,6 +453,24 @@
       selectDuoStage(idx, true);
     });
   });
+
+  // Auto-advance DuoOps stages smoothly when idle (pauses on hover/click)
+  const duoDepthStage = document.getElementById('duoDepthStage');
+  if (!prefersReducedMotion && duoStageOrder?.length && typeof selectDuoStage === 'function') {
+    let duoAutoIdx = 0;
+    let duoPaused = false;
+    const pauseDuo = () => { duoPaused = true; };
+    const resumeDuo = () => { duoPaused = false; };
+    duoDepthStage?.addEventListener('mouseenter', pauseDuo);
+    duoDepthStage?.addEventListener('mouseleave', resumeDuo);
+    duoStagesEl?.addEventListener('mouseenter', pauseDuo);
+    duoStagesEl?.addEventListener('mouseleave', resumeDuo);
+    setInterval(() => {
+      if (duoPaused || document.hidden) return;
+      duoAutoIdx = (duoAutoIdx + 1) % duoStageOrder.length;
+      selectDuoStage(duoAutoIdx, false);
+    }, 2600);
+  }
 
   /* -------------------------------------------------------------
      6. Skills Category Filter
@@ -1249,7 +1332,7 @@
             composer?.dispose();
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }
@@ -1600,17 +1683,17 @@
         // Always-Visible Projected DOM Labels
         const labelSpecs = isMobile
           ? [
-              { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.58, 0.55) },
-              { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.58, 0.15) },
-              { id: 'k8s', text: 'K8s Cluster', pos: new THREE.Vector3(1.1, -0.78, 1.0) },
-              { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.58, 0.55) },
-            ]
+            { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.58, 0.55) },
+            { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.58, 0.15) },
+            { id: 'k8s', text: 'K8s Cluster', pos: new THREE.Vector3(1.1, -0.78, 1.0) },
+            { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.58, 0.55) },
+          ]
           : [
-              { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.55, 0.55) },
-              { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.55, 0.15) },
-              { id: 'k8s', text: 'Kubernetes Cluster', pos: new THREE.Vector3(1.1, -0.7, 1.05) },
-              { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.55, 0.55) },
-            ];
+            { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.55, 0.55) },
+            { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.55, 0.15) },
+            { id: 'k8s', text: 'Kubernetes Cluster', pos: new THREE.Vector3(1.1, -0.7, 1.05) },
+            { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.55, 0.55) },
+          ];
 
         const labelEls = labelSpecs.map((spec) => {
           const el = document.createElement('div');
@@ -1920,10 +2003,10 @@
           state.app1Health === 'failed'
             ? 'Health Check Failed'
             : state.app1Health === 'launching'
-            ? 'ASG Launching...'
-            : state.app1Replaced
-            ? 'Healthy (ASG Replacement)'
-            : 'Healthy';
+              ? 'ASG Launching...'
+              : state.app1Replaced
+                ? 'Healthy (ASG Replacement)'
+                : 'Healthy';
       }
       [aws2dIgw, aws2dAlb, aws2dApp1, aws2dApp2, aws2dRdsPrimary].forEach((el) => el?.classList.remove('is-active-hop'));
       if (state.traceHop === 'igw') aws2dIgw?.classList.add('is-active-hop');
@@ -2356,10 +2439,10 @@
                 state.app1Health === 'failed'
                   ? 'App-1 (Failed)'
                   : state.app1Health === 'launching'
-                  ? 'App-1 (Launching)'
-                  : state.app1Replaced
-                  ? 'App-1b (AZ-a)'
-                  : 'App-1 (AZ-a)';
+                    ? 'App-1 (Launching)'
+                    : state.app1Replaced
+                      ? 'App-1b (AZ-a)'
+                      : 'App-1 (AZ-a)';
             }
           });
         }
@@ -2455,7 +2538,7 @@
           try {
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }
@@ -2863,7 +2946,7 @@
           try {
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }

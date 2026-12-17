@@ -310,22 +310,146 @@ html[data-theme="light"] .ambient-bg {
   backdrop-filter: blur(4px);
 }
 
-.side-drawer {
+@keyframes duoScanSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.duo-depth-card.is-active {
+  transform: translateY(-5px) scale(1.02);
+  border-color: var(--gold) !important;
+  box-shadow: 0 12px 30px rgba(215, 172, 97, 0.18);
+}
+
+.duo-depth-card.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(215, 172, 97, 0.16), transparent);
+  animation: duoScanSweep 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.duo-stage.is-active {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(215, 172, 97, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-depth-card.is-active::after {
+    animation: none;
+  }
+}
+
+.hero {
+  min-height: calc(100dvh - 68px);
+  padding: 24px 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+body {
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%),
+    url("assets/bg-demo-1.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.58) 0%, rgba(249, 248, 246, 0.68) 50%, rgba(249, 248, 246, 0.74) 100%),
+    url("assets/bg-demo-1.jpg");
+}
+
+.about-section {
+  padding: 104px 0;
+}
+
+.about-section .about-grid {
+  gap: 32px;
+}
+
+.about-section .about-card {
+  padding: 30px;
+  gap: 18px;
+}
+
+html[data-theme="light"] .hero {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.94) 75%, var(--bg) 100%),
+    url("assets/hero-bg.jpg");
+}
+
+.cursor-ring,
+.cursor-dot {
+  display: none;
   position: fixed;
   top: 0;
   left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  transform: translate3d(-100px, -100px, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-ring.is-active,
+  .cursor-dot.is-active {
+    display: block;
+  }
+
+  .cursor-ring {
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    border: 1.5px solid rgba(215, 172, 97, 0.72);
+    transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .cursor-ring.is-hovering {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    border-color: var(--gold);
+    background: rgba(215, 172, 97, 0.1);
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background: var(--gold);
+  }
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: auto;
   bottom: 0;
-  width: min(300px, 86vw);
+  width: min(360px, 88vw);
   z-index: 150;
   padding: 20px;
   background: var(--bg-alt);
-  border-right: 1px solid var(--border-strong);
-  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.48);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -16px 0 44px rgba(0, 0, 0, 0.48);
   display: flex;
   flex-direction: column;
   gap: 22px;
   overflow-y: auto;
-  transform: translateX(-105%);
+  transform: translateX(105%);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -502,6 +626,42 @@ html[data-theme="light"] .ambient-bg {
 }
 
 /* Hero Section */
+@keyframes duoScanSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.duo-depth-card.is-active {
+  transform: translateY(-5px) scale(1.02);
+  border-color: var(--gold) !important;
+  box-shadow: 0 12px 30px rgba(215, 172, 97, 0.18);
+}
+
+.duo-depth-card.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(215, 172, 97, 0.16), transparent);
+  animation: duoScanSweep 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.duo-stage.is-active {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(215, 172, 97, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-depth-card.is-active::after {
+    animation: none;
+  }
+}
+
 .hero {
   padding: 24px 0 36px;
 }
@@ -1163,6 +1323,21 @@ html[data-theme="light"] .terminal-bar {
 }
 
 /* About Me & Wave Backdrop */
+body {
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%),
+    url("assets/hero-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgba(249, 248, 246, 0.8) 0%, rgba(249, 248, 246, 0.85) 50%, rgba(249, 248, 246, 0.88) 100%),
+    url("assets/hero-bg.jpg");
+}
+
 .about-section {
   overflow: hidden;
   border-top: 1px solid var(--border);
