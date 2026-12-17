@@ -1150,14 +1150,19 @@ html[data-theme="light"] .terminal-bar {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  align-items: center;
-  gap: clamp(22px, 3vw, 40px);
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+}
+
+.about-head {
+  display: flex;
+  flex-direction: column;
 }
 
 .about-head h2 {
   font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .about-head h2::before {
@@ -1167,40 +1172,55 @@ html[data-theme="light"] .terminal-bar {
   height: 3px;
   border-radius: 999px;
   background: #F59E0B;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .about-lead {
   color: var(--muted);
-  font-size: 0.96rem;
-  margin-bottom: 18px;
-  max-width: 360px;
+  font-size: 0.94rem;
+  margin-bottom: 14px;
 }
 
 .about-portrait-card {
   margin: 0;
-  width: min(280px, 100%);
+  width: 100%;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--card);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  border: 1px solid rgba(245, 158, 11, 0.42);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
 }
 
 .about-portrait-img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  object-position: center 15%;
+  object-position: center 14%;
 }
 
 .about-portrait-cap {
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.about-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.about-meta-pills span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  color: var(--gold);
+  font-size: 0.68rem;
 }
 
 .about-portrait-cap strong {
