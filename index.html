@@ -4,27 +4,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shubham Thakur — DevOps Engineer | Build. Deploy. Scale.</title>
+  <title>Shubham Thakur — DevOps Engineer | AWS, CI/CD, Kubernetes &amp; Terraform</title>
   <meta name="description"
     content="Shubham Thakur — DevOps Engineer in Indore, India focused on AWS Cloud Infrastructure, Kubernetes, CI/CD automation, Terraform, and Observability." />
   <meta name="theme-color" content="#09090D" />
+  <link rel="canonical" href="https://shubhamthakur143.github.io/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <meta property="og:title" content="Shubham Thakur — DevOps Engineer | Build. Deploy. Scale." />
+  <meta property="og:url" content="https://shubhamthakur143.github.io/" />
+  <meta property="og:title" content="Shubham Thakur — DevOps Engineer | AWS, CI/CD &amp; Kubernetes" />
   <meta property="og:description"
     content="DevOps Engineer in Indore, India focused on AWS Cloud Infrastructure, Kubernetes, CI/CD automation, Terraform, and Observability." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/og-preview.png" />
+  <meta property="og:image" content="https://shubhamthakur143.github.io/assets/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Shubham Thakur — DevOps Engineer" />
+  <meta name="twitter:title" content="Shubham Thakur — DevOps Engineer | AWS, CI/CD &amp; Kubernetes" />
   <meta name="twitter:description"
     content="AWS Cloud Infrastructure, Kubernetes, CI/CD automation, Terraform, and Observability." />
-  <meta name="twitter:image" content="assets/og-preview.png" />
+  <meta name="twitter:image" content="https://shubhamthakur143.github.io/assets/og-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <script type="importmap">
   {
     "imports": {
@@ -55,6 +57,7 @@
       </div>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#top" class="is-active">Home</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#infrastructure">Architecture</a>
@@ -326,34 +329,32 @@
     <!-- Gold Particle Wave & About Me Section -->
     <section class="section about-section" id="about">
       <canvas id="waveCanvas" class="wave-canvas" aria-hidden="true"></canvas>
-      <div class="container about-grid">
+      <div class="about-container">
         <div class="about-head">
           <h2>About <span class="gold">Me</span></h2>
           <p class="about-lead">Turning complex cloud infrastructure into simple, reliable, automated solutions.</p>
-          <div class="about-profile">
-            <img src="assets/profile.jpg" alt="Shubham Thakur" width="64" height="64" class="about-avatar" />
-            <div>
-              <strong>Shubham Thakur</strong>
-              <span class="muted">DevOps Engineer · Indore, India</span>
-            </div>
-          </div>
         </div>
 
-        <div class="card about-card">
-          <p>
-            BCA graduate (July 2026) managing production and staging AWS infrastructure with hands-on Linux
-            administration, Apache/Nginx/PM2 troubleshooting, Route 53 DNS, and automated SSL workflows.
-          </p>
-          <p>
-            Built the <strong>DuoOps AI-SRE Agent</strong> to automate alert triage and root-cause analysis while
-            keeping remediation human-approved, and conducted multi-account AWS FinOps audits identifying <strong>29–36%
-              potential monthly savings</strong>.
-          </p>
-          <div class="metrics-inline">
-            <div><strong class="gold">9+</strong><span>Cloud Instances</span></div>
-            <div><strong class="gold">3</strong><span>AWS Accounts</span></div>
-            <div><strong class="gold">29–36%</strong><span>Est. Audit Savings</span></div>
-            <div><strong class="gold">12-Stage</strong><span>AI-SRE Pipeline</span></div>
+        <div class="about-grid">
+          <figure class="about-portrait-card">
+            <img src="assets/profile.jpg" alt="Shubham Thakur — DevOps Engineer" width="320" height="320" class="about-portrait-img" />
+          </figure>
+
+          <div class="card about-card">
+            <p class="about-intro">
+              <strong>BCA graduate (July 2026)</strong> and <strong>DevOps Engineer</strong> focused on reliable AWS infrastructure, automated CI/CD delivery, and observable Kubernetes workloads.
+            </p>
+            <ul class="about-bullets">
+              <li><strong>AWS &amp; Linux Ops:</strong> Manage multi-account production/staging EC2 environments, Apache, Nginx, PM2, Route 53 DNS, and automated Certbot SSL renewals.</li>
+              <li><strong>DuoOps AI-SRE:</strong> Built and deployed <code>duoops.com</code> for automated alert triage, telemetry correlation (Prometheus/Loki/Tempo), and human-approved remediation.</li>
+              <li><strong>IaC &amp; FinOps:</strong> Designed reusable Terraform modules (VPC, ALB, ASG), Jenkins/GitHub Actions pipelines, and audits identifying <strong>29–36% estimated savings</strong>.</li>
+            </ul>
+            <div class="metrics-inline">
+              <div><strong class="gold">9+</strong><span>Cloud Instances</span></div>
+              <div><strong class="gold">3</strong><span>AWS Accounts</span></div>
+              <div><strong class="gold">29–36%</strong><span>Est. Audit Savings</span></div>
+              <div><strong class="gold">12-Stage</strong><span>AI-SRE Pipeline</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -389,7 +390,54 @@
           </div>
 
           <div class="duo-pipeline-box">
-            <div class="diagram-note">Simplified view of the 12-stage pipeline · Click any stage to inspect</div>
+            <div class="diagram-note">Simplified view of the 12-stage pipeline (Demo Simulation) · Click any stage to inspect</div>
+
+            <!-- 3D Glass Stage Viewport + Traveling Alert Card -->
+            <div class="duo-depth-stage" id="duoDepthStage" aria-label="DuoOps 3D pipeline in depth">
+              <div class="duo-depth-track" id="duoDepthTrack">
+                <button type="button" class="duo-glass-panel is-active" data-stage="intake" data-idx="0">
+                  <span class="mono gold">STAGE 01</span>
+                  <strong>Alert Intake</strong>
+                  <small class="muted">Unified webhook schema</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="diag" data-idx="1">
+                  <span class="mono gold">STAGE 02</span>
+                  <strong>Diagnostics</strong>
+                  <small class="muted">Read-only K8s events</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="telemetry" data-idx="2">
+                  <span class="mono gold">STAGE 03</span>
+                  <strong>Metrics &amp; Logs</strong>
+                  <small class="muted">PromQL · Loki · Tempo</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="ai" data-idx="3">
+                  <span class="mono gold">STAGE 04</span>
+                  <strong>AI Analysis</strong>
+                  <small class="muted">Rules + LLM correlation</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="rca" data-idx="4">
+                  <span class="mono gold">STAGE 05</span>
+                  <strong>RCA Proof</strong>
+                  <small class="muted">Ranked root causes</small>
+                </button>
+                <button type="button" class="duo-glass-panel" data-stage="report" data-idx="5">
+                  <span class="mono gold">STAGE 06</span>
+                  <strong>Human Fix</strong>
+                  <small class="muted">Approved remediation</small>
+                </button>
+              </div>
+
+              <div class="duo-alert-card" id="duoAlertCard" aria-live="polite">
+                <div class="duo-alert-head">
+                  <span class="health-tag is-alert">Demo Alert</span>
+                  <strong class="mono" id="duoAlertTitle">api-gateway · OOMKill</strong>
+                </div>
+                <div class="duo-alert-chips mono" id="duoAlertChips">
+                  <span>Severity: High</span>
+                </div>
+              </div>
+            </div>
+
             <div class="duo-stages" id="duoStages">
               <button type="button" class="duo-stage is-active" data-stage="intake"><span>01</span><strong>Alert
                   Intake</strong></button>
@@ -522,70 +570,124 @@
         </div>
 
         <div class="arch-panel card" id="archAwsPanel">
+          <div class="aws-toolbar">
+            <div class="aws-toolbar-actions">
+              <button type="button" id="awsSendReqBtn" class="sim-pill sim-pill-gold">
+                <span aria-hidden="true">▶</span> Send Request <small class="muted">(Demo)</small>
+              </button>
+              <button type="button" id="awsKillApp1Btn" class="sim-pill">
+                <span class="gold" aria-hidden="true">⚡</span> Kill EC2 App-1 <small class="muted">(Demo)</small>
+              </button>
+              <button type="button" id="awsResetDemoBtn" class="sim-pill sim-pill-subtle" hidden>
+                ↺ Reset Demo
+              </button>
+            </div>
+            <div class="aws-layer-pills" aria-label="Explode VPC layers">
+              <span class="mono muted aws-layer-hint">Click layer to explode:</span>
+              <button type="button" class="filter-pill is-active" data-aws-layer="all">All</button>
+              <button type="button" class="filter-pill" data-aws-layer="vpc">VPC</button>
+              <button type="button" class="filter-pill" data-aws-layer="public">Public Subnets</button>
+              <button type="button" class="filter-pill" data-aws-layer="private">Private Subnets</button>
+            </div>
+          </div>
+
           <div class="arch-layout">
-            <div class="iso-stage" aria-label="Interactive AWS VPC topology">
-              <div class="iso-edge-row">
-                <button type="button" class="iso-node is-selected" data-aws="igw">
-                  <span class="iso-tag mono">EDGE</span>
-                  <strong>Internet Gateway</strong>
-                  <span class="iso-meta mono">Public Ingress / Egress</span>
-                </button>
-                <span class="iso-link-line mono" aria-hidden="true">⇄</span>
-                <button type="button" class="iso-node" data-aws="s3">
-                  <span class="iso-tag mono">STORAGE</span>
-                  <strong>Amazon S3</strong>
-                  <span class="iso-meta mono">Static Assets &amp; Backups</span>
-                </button>
+            <div class="aws-stage-col">
+              <!-- 3D Three.js AWS VPC Stage (Desktop WebGL) -->
+              <div class="aws-3d-box" id="aws3dStage" aria-label="Interactive 3D Multi-AZ AWS VPC Architecture">
+                <div id="aws3dCanvasMount" class="k8s-canvas-mount" aria-hidden="true"></div>
+                <div id="aws3dLabels" class="hero-3d-labels" aria-hidden="true"></div>
+                <div id="aws3dTooltip" class="k8s-tooltip" hidden></div>
+                <span class="aws-drag-hint mono" id="awsDragHint">Drag to rotate · Click layer to explode</span>
               </div>
 
-              <div class="iso-vpc">
-                <button type="button" class="iso-vpc-btn mono" data-aws="vpc">VPC Boundary · 10.0.0.0/16 (Click or Hover)</button>
-                <div class="iso-subnets">
-                  <div class="iso-subnet">
-                    <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public Subnet · 10.0.1.0/24</button>
-                    <div class="iso-subnet-nodes">
-                      <button type="button" class="iso-node iso-accent" data-aws="alb">
-                        <span class="iso-tag mono">L7 LB</span>
-                        <strong>Application Load Balancer</strong>
-                        <span class="iso-meta mono">HTTPS · Health Checks</span>
-                      </button>
-                      <button type="button" class="iso-node" data-aws="nat">
-                        <span class="iso-tag mono">EGRESS</span>
-                        <strong>NAT Gateway</strong>
-                        <span class="iso-meta mono">Private Outbound</span>
-                      </button>
+              <!-- Accessible 2D Multi-AZ Fallback (Mobile / Reduced Motion / No WebGL) -->
+              <div class="iso-stage" id="aws2dFallback" aria-label="Multi-AZ AWS VPC 2D Topology" hidden>
+                <div class="iso-edge-row">
+                  <button type="button" class="iso-node is-selected" data-aws="igw" id="aws2dIgw">
+                    <span class="iso-tag mono">EDGE (OUTSIDE VPC)</span>
+                    <strong>Internet Gateway</strong>
+                    <span class="iso-meta mono">Inbound + NAT Egress</span>
+                  </button>
+                  <span class="iso-link-line mono" aria-hidden="true">·</span>
+                  <button type="button" class="iso-node" data-aws="s3" id="aws2dS3">
+                    <span class="iso-tag mono">OUTSIDE VPC</span>
+                    <strong>Amazon S3</strong>
+                    <span class="iso-meta mono">Static Builds &amp; Backups</span>
+                  </button>
+                </div>
+
+                <div class="iso-vpc">
+                  <button type="button" class="iso-vpc-btn mono" data-aws="vpc">VPC · 10.0.0.0/16 (Multi-AZ)</button>
+                  <div class="iso-az-grid">
+                    <div class="iso-az-col">
+                      <span class="iso-az-title mono">Availability Zone: AZ-a</span>
+                      <div class="iso-subnet">
+                        <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public · 10.0.1.0/24</button>
+                        <button type="button" class="iso-node" data-aws="nat" id="aws2dNat">
+                          <span class="iso-tag mono">OUTBOUND ONLY</span>
+                          <strong>NAT Gateway</strong>
+                          <span class="iso-meta mono">Private Egress → IGW</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="iso-az-col">
+                      <span class="iso-az-title mono">Availability Zone: AZ-b</span>
+                      <div class="iso-subnet">
+                        <button type="button" class="iso-subnet-head mono" data-aws="public-subnet">Public · 10.0.2.0/24</button>
+                        <span class="iso-meta mono">ALB Target Subnet</span>
+                      </div>
                     </div>
                   </div>
+
+                  <button type="button" class="iso-node iso-accent iso-alb-span" data-aws="alb" id="aws2dAlb">
+                    <span class="iso-tag mono">L7 LOAD BALANCER (SPANS AZ-a + AZ-b)</span>
+                    <strong>Application Load Balancer</strong>
+                    <span class="iso-meta mono">HTTPS 443 · Active Health Checks</span>
+                  </button>
 
                   <div class="iso-traffic mono" aria-hidden="true">
-                    <span>ALB → ASG / EC2 → RDS · Private Egress → NAT GW → IGW</span>
+                    <span>Inbound: IGW → ALB → EC2 → RDS Primary · Outbound Only: EC2 → NAT GW → IGW</span>
                   </div>
 
-                  <div class="iso-subnet">
-                    <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private Subnet · 10.0.2.0/24</button>
-                    <div class="iso-private-grid">
-                      <div class="iso-asg-box">
-                        <button type="button" class="iso-asg-head mono" data-aws="asg">Auto Scaling Group (Target Tracking)</button>
-                        <div class="iso-ec2-row">
-                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
-                            <span class="iso-tag mono">COMPUTE</span>
-                            <strong>EC2 App-1</strong>
-                            <span class="iso-meta mono">AZ-a</span>
-                          </button>
-                          <button type="button" class="iso-node iso-accent" data-aws="ec2">
-                            <span class="iso-tag mono">COMPUTE</span>
-                            <strong>EC2 App-2</strong>
-                            <span class="iso-meta mono">AZ-b</span>
-                          </button>
-                        </div>
-                      </div>
-                      <button type="button" class="iso-node" data-aws="rds">
-                        <span class="iso-tag mono">DATABASE</span>
-                        <strong>Amazon RDS</strong>
-                        <span class="iso-meta mono">MySQL / Multi-AZ</span>
+                  <div class="iso-az-grid">
+                    <div class="iso-subnet">
+                      <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private AZ-a · 10.0.3.0/24</button>
+                      <button type="button" class="iso-node iso-accent" data-aws="ec2" id="aws2dApp1">
+                        <span class="iso-tag mono">ASG · COMPUTE</span>
+                        <strong>EC2 App-1 (AZ-a)</strong>
+                        <span class="iso-meta mono" id="aws2dApp1Status">Healthy</span>
+                      </button>
+                      <button type="button" class="iso-node" data-aws="rds" id="aws2dRdsPrimary">
+                        <span class="iso-tag mono">RDS PRIMARY</span>
+                        <strong>Amazon RDS (AZ-a)</strong>
+                        <span class="iso-meta mono">Syncs → AZ-b Standby</span>
+                      </button>
+                    </div>
+
+                    <div class="iso-subnet">
+                      <button type="button" class="iso-subnet-head mono" data-aws="private-subnet">Private AZ-b · 10.0.4.0/24</button>
+                      <button type="button" class="iso-node iso-accent" data-aws="ec2" id="aws2dApp2">
+                        <span class="iso-tag mono">ASG · COMPUTE</span>
+                        <strong>EC2 App-2 (AZ-b)</strong>
+                        <span class="iso-meta mono" id="aws2dApp2Status">Healthy</span>
+                      </button>
+                      <button type="button" class="iso-node" data-aws="rds" id="aws2dRdsStandby">
+                        <span class="iso-tag mono">RDS STANDBY</span>
+                        <strong>RDS Standby (AZ-b)</strong>
+                        <span class="iso-meta mono">Multi-AZ Failover Ready</span>
                       </button>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <!-- Live Trace Status Bar -->
+              <div class="stage-telemetry-strip aws-trace-strip">
+                <div class="telemetry-meta">
+                  <span class="health-tag is-ok" id="awsHealthBadge">Healthy (AZ-a + AZ-b)</span>
+                  <span class="sim-status" id="awsTraceText">Demo: Click "Send Request" to trace IGW → ALB → EC2 → RDS</span>
+                  <span class="mode-badge" id="aws3dModeLabel">Three.js 3D</span>
                 </div>
               </div>
             </div>
@@ -602,13 +704,49 @@
               <div class="inspector-meta mono" id="awsInfoMeta">
                 Route: 0.0.0.0/0 → igw-id (Public Subnet Route Table)
               </div>
+              <div class="inspector-pills" role="tablist" aria-label="Select AWS object">
+                <button type="button" class="inspector-pill is-selected" data-aws="igw">IGW</button>
+                <button type="button" class="inspector-pill" data-aws="vpc">VPC</button>
+                <button type="button" class="inspector-pill" data-aws="alb">ALB</button>
+                <button type="button" class="inspector-pill" data-aws="nat">NAT GW</button>
+                <button type="button" class="inspector-pill" data-aws="ec2">EC2 + ASG</button>
+                <button type="button" class="inspector-pill" data-aws="rds">RDS</button>
+                <button type="button" class="inspector-pill" data-aws="s3">S3</button>
+              </div>
+              <div class="aws-legend mono">
+                <div><span class="legend-dot is-gold"></span> Inbound Request Path (IGW → ALB → EC2 → RDS)</div>
+                <div><span class="legend-dot is-silver"></span> Outbound Only (Private EC2 → NAT GW → IGW)</div>
+              </div>
             </aside>
           </div>
         </div>
 
         <div class="arch-panel card" id="archK8sPanel" hidden>
+          <div class="aws-toolbar">
+            <div class="aws-toolbar-actions">
+              <span class="mono muted aws-layer-hint">Interactive Three-Tier Cluster · Drag to rotate</span>
+            </div>
+            <div class="aws-layer-pills" aria-label="Explode Kubernetes layers">
+              <span class="mono muted aws-layer-hint">Click layer to explode:</span>
+              <button type="button" class="filter-pill is-active" data-k8s-layer="all">All</button>
+              <button type="button" class="filter-pill" data-k8s-layer="cp">Control Plane</button>
+              <button type="button" class="filter-pill" data-k8s-layer="net">Ingress &amp; Services</button>
+              <button type="button" class="filter-pill" data-k8s-layer="workers">Worker Nodes</button>
+            </div>
+          </div>
+
           <div class="arch-layout">
-            <div class="iso-stage" aria-label="Interactive Kubernetes cluster topology">
+            <div class="aws-stage-col">
+              <!-- 3D Three.js Kubernetes Cluster Stage (Desktop WebGL) -->
+              <div class="aws-3d-box" id="k8sArch3dStage" aria-label="Interactive 3D Kubernetes Cluster Topology">
+                <div id="k8sArch3dMount" class="k8s-canvas-mount" aria-hidden="true"></div>
+                <div id="k8sArch3dLabels" class="hero-3d-labels" aria-hidden="true"></div>
+                <div id="k8sArch3dTooltip" class="k8s-tooltip" hidden></div>
+                <span class="aws-drag-hint mono">Drag to rotate · Click node to inspect</span>
+              </div>
+
+              <!-- 2D Fallback (Mobile / Reduced Motion / No WebGL) -->
+              <div class="iso-stage" id="k8sArch2dFallback" aria-label="Interactive Kubernetes cluster topology" hidden>
               <div class="k8s-plane">
                 <button type="button" class="iso-node iso-accent is-selected" data-k8s="control-plane">
                   <span class="iso-tag mono">CONTROL PLANE</span>
@@ -651,6 +789,15 @@
                   </div>
                 </div>
               </div>
+              </div>
+
+              <div class="stage-telemetry-strip aws-trace-strip">
+                <div class="telemetry-meta">
+                  <span class="health-tag is-ok">Cluster Healthy (2 Nodes)</span>
+                  <span class="sim-status">Live Flow: Ingress → Service → Deployment Pods → MariaDB PVC</span>
+                  <span class="mode-badge" id="k8s3dModeLabel">Three.js 3D</span>
+                </div>
+              </div>
             </div>
 
             <aside class="inspector-card" aria-live="polite">
@@ -664,6 +811,14 @@
               </p>
               <div class="inspector-meta mono" id="k8sInfoMeta">
                 Components: kube-apiserver · kube-scheduler · controller-manager · etcd
+              </div>
+              <div class="inspector-pills" role="tablist" aria-label="Select Kubernetes object">
+                <button type="button" class="inspector-pill is-selected" data-k8s="control-plane">Control Plane</button>
+                <button type="button" class="inspector-pill" data-k8s="ingress">Ingress</button>
+                <button type="button" class="inspector-pill" data-k8s="service">Services</button>
+                <button type="button" class="inspector-pill" data-k8s="deployment">Deploy + HPA</button>
+                <button type="button" class="inspector-pill" data-k8s="worker">Worker Nodes</button>
+                <button type="button" class="inspector-pill" data-k8s="pod">Pods + PVC</button>
               </div>
             </aside>
           </div>
@@ -713,6 +868,8 @@
                 triage and RCA assistance.</li>
               <li>Provisioned AWS, Docker, Kubernetes, and Terraform environments with Prometheus, Grafana, and Loki
                 observability stacks.</li>
+              <li>Configured read-only Kubernetes diagnostic collectors and alert-normalization pipelines while keeping
+                remediation human-approved.</li>
             </ul>
           </article>
 
@@ -729,6 +886,8 @@
                 release pipelines.</li>
               <li>Provisioned 10+ AWS services (EC2, EBS, S3, VPC, IAM, RDS, Route 53, CloudWatch, ASG) and Bash
                 automation scripts.</li>
+              <li>Built Jenkins + SonarQube Quality Gate CI/CD workflows and Three-Tier Kubernetes stacks using
+                ConfigMaps, Secrets, PVCs, and HPA.</li>
             </ul>
           </article>
         </div>
@@ -875,7 +1034,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=18"></script>
 </body>
 
 </html>
