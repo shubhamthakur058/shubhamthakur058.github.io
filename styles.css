@@ -178,7 +178,14 @@ html[data-theme="light"] .ambient-bg {
   flex-shrink: 0;
 }
 
-.brand-hex {
+.brand-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1.5px solid #F59E0B;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
   flex-shrink: 0;
 }
 
