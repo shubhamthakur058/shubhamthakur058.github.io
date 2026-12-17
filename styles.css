@@ -462,12 +462,6 @@ html[data-theme="light"] @media (max-width: 768px) {
   }
 }
 
-.hero {
-  background-image:
-    linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.94) 75%, var(--bg) 100%),
-    url("assets/hero-bg.jpg");
-}
-
 .cursor-ring,
 .cursor-dot {
   display: none;
