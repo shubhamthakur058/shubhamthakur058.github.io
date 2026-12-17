@@ -152,15 +152,57 @@
     });
   }
 
+  // Lenis smooth scroll (desktop fine-pointer only, disabled on touch & reduced motion)
+  let lenisInstance = null;
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (typeof window.Lenis !== 'undefined' && !prefersReducedMotion && isDesktopPointer) {
+    lenisInstance = new window.Lenis({
+      lerp: 0.1,
+      smoothWheel: true,
+    });
+    if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      lenisInstance.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      function lenisRaf(time) {
+        lenisInstance.raf(time);
+        requestAnimationFrame(lenisRaf);
+      }
+      requestAnimationFrame(lenisRaf);
+    }
+  }
+
   // Ensure clicking Home / brand / Back to top always scrolls smoothly to top
   document.querySelectorAll('a[href="#top"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       e.preventDefault();
       if (sideDrawer?.classList.contains('is-open')) setDrawerOpen(false);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      if (lenisInstance) {
+        lenisInstance.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
       document.querySelectorAll('#navLinks a, #drawerNav a').forEach((a) => {
         a.classList.toggle('is-active', a.getAttribute('href') === '#top');
       });
+    });
+  });
+
+  // Route section hash links through Lenis when active so scroll-margin offset is respected
+  document.querySelectorAll('a[href^="#"]:not([href="#top"])').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      const targetEl = document.querySelector(hash);
+      if (!targetEl) return;
+      if (lenisInstance) {
+        e.preventDefault();
+        lenisInstance.scrollTo(targetEl, { offset: -68 });
+      }
     });
   });
 

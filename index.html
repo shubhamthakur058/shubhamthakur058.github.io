@@ -81,7 +81,7 @@
 
   <!-- Left Navigation Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-  <aside class="side-drawer" id="sideDrawer" aria-label="Side menu" aria-hidden="true">
+  <aside class="side-drawer" id="sideDrawer" aria-label="Side menu" aria-hidden="true" data-lenis-prevent>
     <div class="drawer-head">
       <div class="status-pill drawer-status">
         <span class="status-dot" aria-hidden="true"></span>
@@ -266,7 +266,7 @@
               <span class="dot green"></span>
             </div>
           </div>
-          <div class="terminal-drawer mono" id="terminalOutput" hidden aria-live="polite"></div>
+          <div class="terminal-drawer mono" id="terminalOutput" hidden aria-live="polite" data-lenis-prevent></div>
         </div>
 
         <!-- 4 Core Pillar Cards Strip -->
@@ -1042,7 +1042,8 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script defer src="script.js?v=20"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="script.js?v=21"></script>
 </body>
 
 </html>
