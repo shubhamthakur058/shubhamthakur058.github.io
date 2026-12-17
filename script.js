@@ -158,8 +158,8 @@
     const applyDemoBg = () => {
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const overlay = isLight
-        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.92) 50%, rgba(249, 248, 246, 0.94) 100%)'
-        : 'linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.84) 50%, rgba(8, 8, 8, 0.88) 100%)';
+        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.8) 0%, rgba(249, 248, 246, 0.85) 50%, rgba(249, 248, 246, 0.88) 100%)'
+        : 'linear-gradient(180deg, rgba(8, 8, 8, 0.56) 0%, rgba(8, 8, 8, 0.7) 50%, rgba(8, 8, 8, 0.76) 100%)';
       document.body.style.backgroundImage = `${overlay}, url("assets/bg-demo-${bgParam}.jpg")`;
     };
     applyDemoBg();
@@ -1321,7 +1321,7 @@
             composer?.dispose();
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }
@@ -1672,17 +1672,17 @@
         // Always-Visible Projected DOM Labels
         const labelSpecs = isMobile
           ? [
-              { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.58, 0.55) },
-              { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.58, 0.15) },
-              { id: 'k8s', text: 'K8s Cluster', pos: new THREE.Vector3(1.1, -0.78, 1.0) },
-              { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.58, 0.55) },
-            ]
+            { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.58, 0.55) },
+            { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.58, 0.15) },
+            { id: 'k8s', text: 'K8s Cluster', pos: new THREE.Vector3(1.1, -0.78, 1.0) },
+            { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.58, 0.55) },
+          ]
           : [
-              { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.55, 0.55) },
-              { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.55, 0.15) },
-              { id: 'k8s', text: 'Kubernetes Cluster', pos: new THREE.Vector3(1.1, -0.7, 1.05) },
-              { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.55, 0.55) },
-            ];
+            { id: 'gh', text: 'GitHub', pos: new THREE.Vector3(-4.0, -0.55, 0.55) },
+            { id: 'ci', text: 'CI/CD', pos: new THREE.Vector3(-1.75, -0.55, 0.15) },
+            { id: 'k8s', text: 'Kubernetes Cluster', pos: new THREE.Vector3(1.1, -0.7, 1.05) },
+            { id: 'mon', text: 'Monitoring', pos: new THREE.Vector3(4.0, -0.55, 0.55) },
+          ];
 
         const labelEls = labelSpecs.map((spec) => {
           const el = document.createElement('div');
@@ -1992,10 +1992,10 @@
           state.app1Health === 'failed'
             ? 'Health Check Failed'
             : state.app1Health === 'launching'
-            ? 'ASG Launching...'
-            : state.app1Replaced
-            ? 'Healthy (ASG Replacement)'
-            : 'Healthy';
+              ? 'ASG Launching...'
+              : state.app1Replaced
+                ? 'Healthy (ASG Replacement)'
+                : 'Healthy';
       }
       [aws2dIgw, aws2dAlb, aws2dApp1, aws2dApp2, aws2dRdsPrimary].forEach((el) => el?.classList.remove('is-active-hop'));
       if (state.traceHop === 'igw') aws2dIgw?.classList.add('is-active-hop');
@@ -2428,10 +2428,10 @@
                 state.app1Health === 'failed'
                   ? 'App-1 (Failed)'
                   : state.app1Health === 'launching'
-                  ? 'App-1 (Launching)'
-                  : state.app1Replaced
-                  ? 'App-1b (AZ-a)'
-                  : 'App-1 (AZ-a)';
+                    ? 'App-1 (Launching)'
+                    : state.app1Replaced
+                      ? 'App-1b (AZ-a)'
+                      : 'App-1 (AZ-a)';
             }
           });
         }
@@ -2527,7 +2527,7 @@
           try {
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }
@@ -2935,7 +2935,7 @@
           try {
             renderer?.dispose();
             renderer?.forceContextLoss();
-          } catch {}
+          } catch { }
           if (renderer?.domElement?.parentNode === mount) {
             mount.removeChild(renderer.domElement);
           }
