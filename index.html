@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
   <script type="importmap">
   {
     "imports": {
@@ -466,10 +466,17 @@
 
         <div class="projects-grid">
           <article class="card project-card reveal tilt-card">
-            <span class="card-kicker">CI/CD Pipeline</span>
-            <h3>Jenkins + SonarQube + AWS S3 Pipeline</h3>
-            <p class="muted">Webhook-triggered Groovy pipeline enforcing SonarQube Quality Gates before uploading Maven
-              artifacts to Amazon S3.</p>
+            <div class="project-copy">
+              <span class="card-kicker">CI/CD Pipeline</span>
+              <h3>Jenkins + SonarQube + AWS S3 Pipeline</h3>
+              <p class="muted">Webhook-triggered Groovy pipeline enforcing SonarQube Quality Gates before uploading Maven
+                artifacts to Amazon S3.</p>
+              <div class="tag-row">
+                <span>Jenkins</span><span>Groovy</span><span>SonarQube</span><span>Maven</span><span>AWS S3</span>
+              </div>
+              <a href="https://github.com/shubhamthakur143/jenkins" target="_blank" rel="noopener noreferrer"
+                class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
+            </div>
             <div class="mini-diagram">
               <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Developer to GitHub to Jenkins to SonarQube to Maven Build to AWS S3 to Deployment">
                 <defs>
@@ -490,18 +497,20 @@
                 <rect x="156" y="144" width="116" height="34" rx="7" class="svg-pedestal"/><text x="214" y="165" text-anchor="middle" class="svg-sm">Deployment</text>
               </svg>
             </div>
-            <div class="tag-row">
-              <span>Jenkins</span><span>Groovy</span><span>SonarQube</span><span>Maven</span><span>AWS S3</span>
-            </div>
-            <a href="https://github.com/shubhamthakur143/jenkins" target="_blank" rel="noopener noreferrer"
-              class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
           </article>
 
           <article class="card project-card reveal tilt-card">
-            <span class="card-kicker">Kubernetes</span>
-            <h3>Three-Tier App on Kubernetes</h3>
-            <p class="muted">React, Spring Boot, and MariaDB stack using Deployments, Services, Ingress, ConfigMaps,
-              Secrets, PVCs, and HPA autoscaling.</p>
+            <div class="project-copy">
+              <span class="card-kicker">Kubernetes</span>
+              <h3>Three-Tier App on Kubernetes</h3>
+              <p class="muted">React, Spring Boot, and MariaDB stack using Deployments, Services, Ingress, ConfigMaps,
+                Secrets, PVCs, and HPA autoscaling.</p>
+              <div class="tag-row">
+                <span>Kubernetes</span><span>Docker</span><span>HPA</span><span>PVC</span><span>ConfigMap</span>
+              </div>
+              <a href="https://github.com/shubhamthakur143/kubestarter" target="_blank" rel="noopener noreferrer"
+                class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
+            </div>
             <div class="mini-diagram">
               <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Ingress to Frontend to Backend API to Database on Kubernetes">
                 <defs>
@@ -518,18 +527,19 @@
                 <rect x="14" y="156" width="252" height="24" rx="6" class="svg-pedestal"/><text x="140" y="172" text-anchor="middle" class="svg-xs">MariaDB Database (PVC + Secret)</text>
               </svg>
             </div>
-            <div class="tag-row">
-              <span>Kubernetes</span><span>Docker</span><span>HPA</span><span>PVC</span><span>ConfigMap</span>
-            </div>
-            <a href="https://github.com/shubhamthakur143/kubestarter" target="_blank" rel="noopener noreferrer"
-              class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
           </article>
 
           <article class="card project-card reveal tilt-card">
-            <span class="card-kicker">Terraform IaC</span>
-            <h3>Modular AWS Infrastructure</h3>
-            <p class="muted">Reusable Terraform modules provisioning an isolated AWS VPC, Application Load Balancer, and
-              Auto Scaling Group with Launch Templates.</p>
+            <div class="project-copy">
+              <span class="card-kicker">Terraform IaC</span>
+              <h3>Modular AWS Infrastructure</h3>
+              <p class="muted">Reusable Terraform modules provisioning an isolated AWS VPC, Application Load Balancer, and
+                Auto Scaling Group with Launch Templates.</p>
+              <div class="tag-row"><span>Terraform</span><span>AWS
+                  VPC</span><span>ALB</span><span>ASG</span><span>Bash</span></div>
+              <a href="https://github.com/shubhamthakur143/Terraform-eg" target="_blank" rel="noopener noreferrer"
+                class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
+            </div>
             <div class="mini-diagram">
               <svg viewBox="0 0 280 184" class="arch-svg" role="img" aria-label="Terraform provisioning AWS VPC, ALB, Auto Scaling Group, and EC2">
                 <defs>
@@ -546,10 +556,6 @@
                 <rect x="14" y="156" width="252" height="24" rx="6" class="svg-pedestal svg-pedestal-gold"/><text x="140" y="172" text-anchor="middle" class="svg-xs">Auto Scaling Group + EC2 (user_data)</text>
               </svg>
             </div>
-            <div class="tag-row"><span>Terraform</span><span>AWS
-                VPC</span><span>ALB</span><span>ASG</span><span>Bash</span></div>
-            <a href="https://github.com/shubhamthakur143/Terraform-eg" target="_blank" rel="noopener noreferrer"
-              class="btn btn-silver btn-sm card-btn">GitHub ↗</a>
           </article>
         </div>
       </div>
@@ -1036,7 +1042,7 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script defer src="script.js?v=19"></script>
+  <script defer src="script.js?v=20"></script>
 </body>
 
 </html>

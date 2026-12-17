@@ -602,6 +602,54 @@
       });
     }
 
+    // Big Moment 1: Projects sticky stacking deck (>= 768px + fits within viewport)
+    const projectsGrid = document.querySelector('.projects-grid');
+    const projectCards = gsap.utils.toArray('.projects-grid .project-card');
+    if (projectsGrid && projectCards.length) {
+      let useDeck = !isMobileViewport;
+      if (useDeck) {
+        projectsGrid.classList.add('is-deck');
+        const availableH = window.innerHeight - 130;
+        const maxCardH = Math.max(...projectCards.map((c) => c.offsetHeight));
+        if (maxCardH > availableH) {
+          useDeck = false;
+          projectsGrid.classList.remove('is-deck');
+        }
+      }
+
+      if (useDeck) {
+        projectCards.forEach((card, idx) => {
+          const nextCard = projectCards[idx + 1];
+          if (!nextCard) return;
+          gsap.to(card, {
+            scale: 0.94,
+            opacity: 0.58,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextCard,
+              start: 'top 80%',
+              end: 'top 140px',
+              scrub: true,
+            },
+          });
+        });
+      } else {
+        gsap.from(projectCards, {
+          y: 24,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: projectsGrid,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+    }
+
     ScrollTrigger.refresh();
   }
 
@@ -626,12 +674,16 @@
         card.style.setProperty('--py', `${py}px`);
         card.style.setProperty('--dx', `${sx}px`);
         card.style.setProperty('--dy', `${sy}px`);
-        card.style.transform = 'translate3d(0, -4px, 0)';
+        if (!card.closest('.projects-grid.is-deck')) {
+          card.style.transform = 'translate3d(0, -4px, 0)';
+        }
         card.style.boxShadow = `${sx}px ${sy}px 32px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(245, 158, 11, 0.42)`;
       });
       card.addEventListener('pointerleave', () => {
         card.classList.remove('is-tilting');
-        card.style.transform = '';
+        if (!card.closest('.projects-grid.is-deck')) {
+          card.style.transform = '';
+        }
         card.style.boxShadow = '';
       });
     });
