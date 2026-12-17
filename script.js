@@ -931,7 +931,7 @@
 
           composer = new EffectComposer(renderer);
           composer.addPass(new RenderPass(scene, camera));
-          bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.28, 0.45, 0.78);
+          bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.14, 0.35, 0.86);
           composer.addPass(bloomPass);
           composer.addPass(new OutputPass());
           isContextMounted = true;
@@ -961,15 +961,15 @@
           isContextMounted = false;
         }
 
-        // Studio Lighting + Cluster Gold Glow
-        const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
-        const keyLight = new THREE.DirectionalLight(0xfff4dd, 2.15);
+        // Balanced Studio Lighting (controlled center shine)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+        const keyLight = new THREE.DirectionalLight(0xfff4dd, 1.6);
         keyLight.position.set(5, 10, 7);
-        const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.35);
+        const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.95);
         rimLight.position.set(-6, 5, -5);
-        const clusterLight = new THREE.PointLight(0xf59e0b, 4.0, 14);
+        const clusterLight = new THREE.PointLight(0xf59e0b, 1.8, 12);
         clusterLight.position.set(1.1, 2.2, 0.5);
-        const silverFill = new THREE.PointLight(0xe2e8f0, 2.1, 16);
+        const silverFill = new THREE.PointLight(0xe2e8f0, 1.5, 16);
         silverFill.position.set(-3.5, 2.6, 3.2);
         scene.add(ambientLight, keyLight, rimLight, clusterLight, silverFill);
 
@@ -991,52 +991,57 @@
           ctx.translate(128, 128);
 
           if (kind === 'github') {
-            ctx.fillStyle = '#F5F5F4';
+            // Crisp Brushed Silver GitHub Octocat emblem
+            ctx.fillStyle = '#E5E7EB';
             ctx.beginPath();
-            ctx.arc(0, 8, 56, 0, Math.PI * 2);
+            ctx.arc(0, 6, 54, 0, Math.PI * 2);
             ctx.fill();
-            // Octocat ears & head notch cutout
             ctx.beginPath();
-            ctx.moveTo(-42, -28);
-            ctx.lineTo(-48, -58);
-            ctx.lineTo(-16, -40);
-            ctx.moveTo(42, -28);
-            ctx.lineTo(48, -58);
-            ctx.lineTo(16, -40);
+            ctx.moveTo(-40, -24);
+            ctx.lineTo(-46, -54);
+            ctx.lineTo(-15, -38);
+            ctx.moveTo(40, -24);
+            ctx.lineTo(46, -54);
+            ctx.lineTo(15, -38);
             ctx.fill();
-            ctx.fillStyle = '#121218';
+            ctx.fillStyle = '#14141B';
             ctx.beginPath();
-            ctx.ellipse(0, 6, 36, 26, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 6, 34, 24, 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#F5F5F4';
+            ctx.fillStyle = '#E5E7EB';
             ctx.beginPath();
-            ctx.arc(-14, 4, 6, 0, Math.PI * 2);
-            ctx.arc(14, 4, 6, 0, Math.PI * 2);
+            ctx.arc(-13, 4, 5.5, 0, Math.PI * 2);
+            ctx.arc(13, 4, 5.5, 0, Math.PI * 2);
             ctx.fill();
           } else if (kind === 'cicd') {
-            ctx.strokeStyle = '#F5F5F4';
-            ctx.lineWidth = 14;
+            // Dual-tone Gold & Silver CI/CD Infinity emblem
+            ctx.lineWidth = 13;
             ctx.lineCap = 'round';
+            ctx.strokeStyle = '#C0C0C0';
             ctx.beginPath();
-            ctx.bezierCurveTo(-5, -42, -68, -42, -68, 0);
-            ctx.bezierCurveTo(-68, 42, -5, 42, 0, 0);
-            ctx.bezierCurveTo(5, -42, 68, -42, 68, 0);
-            ctx.bezierCurveTo(68, 42, 5, 42, 0, 0);
+            ctx.bezierCurveTo(-4, -40, -64, -40, -64, 0);
+            ctx.bezierCurveTo(-64, 40, -4, 40, 0, 0);
+            ctx.stroke();
+            ctx.strokeStyle = '#F59E0B';
+            ctx.beginPath();
+            ctx.bezierCurveTo(4, -40, 64, -40, 64, 0);
+            ctx.bezierCurveTo(64, 40, 4, 40, 0, 0);
             ctx.stroke();
           } else if (kind === 'monitoring') {
-            // Grafana swirl
-            ctx.strokeStyle = '#F59E0B';
-            ctx.lineWidth = 12;
+            // Crisp Emerald + Gold Grafana/Metrics swirl
+            ctx.strokeStyle = '#34D399';
+            ctx.lineWidth = 11;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.arc(0, 0, 48, 0.3, Math.PI * 1.85);
             ctx.stroke();
+            ctx.strokeStyle = '#F59E0B';
             ctx.beginPath();
-            ctx.arc(4, 2, 27, 0.8, Math.PI * 2.1);
+            ctx.arc(4, 2, 26, 0.8, Math.PI * 2.1);
             ctx.stroke();
-            ctx.fillStyle = '#F59E0B';
+            ctx.fillStyle = '#34D399';
             ctx.beginPath();
-            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
             ctx.fill();
           } else if (kind === 'k8s') {
             // Blue Kubernetes helm wheel
@@ -1096,8 +1101,8 @@
         auraCanvas.height = 256;
         const aCtx = auraCanvas.getContext('2d');
         const grad = aCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
-        grad.addColorStop(0, 'rgba(245, 158, 11, 0.55)');
-        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.16)');
+        grad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.07)');
         grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
         aCtx.fillStyle = grad;
         aCtx.fillRect(0, 0, 256, 256);
@@ -1178,12 +1183,12 @@
         k8sGroup.add(pedMesh);
 
         const goldRingMesh = new THREE.Mesh(
-          new THREE.TorusGeometry(1.74, 0.045, 16, 64),
+          new THREE.TorusGeometry(1.74, 0.04, 16, 64),
           new THREE.MeshStandardMaterial({
             color: 0xf59e0b,
             emissive: 0xf59e0b,
-            emissiveIntensity: 1.15,
-            roughness: 0.2,
+            emissiveIntensity: 0.65,
+            roughness: 0.25,
           })
         );
         goldRingMesh.rotation.x = Math.PI / 2;
