@@ -348,7 +348,22 @@ html[data-theme="light"] .ambient-bg {
 
 @media (max-width: 768px) {
   body {
-    background-attachment: scroll;
+    background-image: none !important;
+    background-color: var(--bg);
+  }
+
+  .hero {
+    background-image:
+      linear-gradient(180deg, rgba(8, 8, 8, 0.68) 0%, rgba(8, 8, 8, 0.86) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
+    background-size: cover;
+    background-position: center;
+  }
+
+  html[data-theme="light"] .hero {
+    background-image:
+      linear-gradient(180deg, rgba(249, 248, 246, 0.84) 0%, rgba(249, 248, 246, 0.92) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
   }
 
   .side-drawer,
@@ -400,7 +415,22 @@ html[data-theme="light"] body {
 
 html[data-theme="light"] @media (max-width: 768px) {
   body {
-    background-attachment: scroll;
+    background-image: none !important;
+    background-color: var(--bg);
+  }
+
+  .hero {
+    background-image:
+      linear-gradient(180deg, rgba(8, 8, 8, 0.68) 0%, rgba(8, 8, 8, 0.86) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
+    background-size: cover;
+    background-position: center;
+  }
+
+  html[data-theme="light"] .hero {
+    background-image:
+      linear-gradient(180deg, rgba(249, 248, 246, 0.84) 0%, rgba(249, 248, 246, 0.92) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
   }
 
   .side-drawer,
@@ -696,7 +726,22 @@ html[data-theme="light"] @media (max-width: 768px) {
 
 @media (max-width: 768px) {
   body {
-    background-attachment: scroll;
+    background-image: none !important;
+    background-color: var(--bg);
+  }
+
+  .hero {
+    background-image:
+      linear-gradient(180deg, rgba(8, 8, 8, 0.68) 0%, rgba(8, 8, 8, 0.86) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
+    background-size: cover;
+    background-position: center;
+  }
+
+  html[data-theme="light"] .hero {
+    background-image:
+      linear-gradient(180deg, rgba(249, 248, 246, 0.84) 0%, rgba(249, 248, 246, 0.92) 75%, var(--bg) 100%),
+      url("assets/bg-demo-1.jpg");
   }
 
   .side-drawer,
