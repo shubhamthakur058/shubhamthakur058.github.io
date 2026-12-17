@@ -1795,11 +1795,19 @@ html[data-theme="light"] .tag-row span {
   }
 }
 
-@media (max-width: 767px) {
-  .nav-links,
+@media (max-width: 1080px) {
   .nav-resume {
     display: none;
   }
+}
+
+@media (max-width: 840px) {
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
 
   .stage-floating-actions {
     justify-content: flex-start;
