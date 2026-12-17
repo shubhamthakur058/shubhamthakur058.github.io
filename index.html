@@ -35,14 +35,19 @@
   <!-- Navbar -->
   <header class="navbar" id="top">
     <div class="container nav-inner">
-      <a href="#top" class="brand" aria-label="Shubham Thakur Home">
-        <svg class="brand-hex" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-          <path d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z" fill="#14141B" stroke="#C0C0C0" stroke-opacity="0.45" stroke-width="1.3"/>
-          <path d="M21 11H13L11 15.5H20.5L18.5 19.5H11.5" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M18 19H25M21.5 19V26.5" stroke="#F5F5F4" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-        </svg>
-        <span class="brand-word">Shubham <span class="gold">Thakur</span></span>
-      </a>
+      <div class="nav-left">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sideDrawer">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="#top" class="brand" aria-label="Shubham Thakur Home">
+          <svg class="brand-hex" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <path d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z" fill="#14141B" stroke="#C0C0C0" stroke-opacity="0.45" stroke-width="1.3"/>
+            <path d="M21 11H13L11 15.5H20.5L18.5 19.5H11.5" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M18 19H25M21.5 19V26.5" stroke="#F5F5F4" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span class="brand-word">Shubham <span class="gold">Thakur</span></span>
+        </a>
+      </div>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
         <a href="#top" class="is-active">Home</a>
@@ -60,12 +65,52 @@
         <a href="assets/Shubham_Thakur_Resume.pdf" download="Shubham_Thakur_Resume.pdf" class="btn btn-gold btn-sm nav-resume" id="navResumeBtn">
           ↓ Download Resume
         </a>
-        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
-          <span></span><span></span><span></span>
-        </button>
       </div>
     </div>
   </header>
+
+  <!-- Left Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Side menu" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="status-pill drawer-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Indore, India · DevOps</span>
+      </div>
+      <button type="button" class="icon-btn drawer-close" id="drawerCloseBtn" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="drawer-group">
+      <span class="drawer-label">Navigate</span>
+      <nav class="drawer-nav" id="drawerNav">
+        <a href="#top" class="is-active"><span>01</span> Home &amp; 3D Pipeline</a>
+        <a href="#about"><span>02</span> About Me</a>
+        <a href="#projects"><span>03</span> Projects &amp; DuoOps</a>
+        <a href="#experience"><span>04</span> Experience</a>
+        <a href="#skills"><span>05</span> Skills &amp; Credentials</a>
+        <a href="#contact"><span>06</span> Contact</a>
+      </nav>
+    </div>
+
+    <div class="drawer-group">
+      <span class="drawer-label">Interactive Demo</span>
+      <div class="drawer-actions">
+        <button type="button" class="sim-pill sim-pill-gold full-width" data-drawer-action="deploy">▶ Run Deploy Demo</button>
+        <button type="button" class="sim-pill full-width" data-drawer-action="incident">▶ Simulate Incident</button>
+      </div>
+    </div>
+
+    <div class="drawer-group drawer-footer">
+      <a href="assets/Shubham_Thakur_Resume.pdf" download="Shubham_Thakur_Resume.pdf" class="btn btn-gold full-width" id="drawerResumeBtn">
+        ↓ Download Resume
+      </a>
+      <div class="drawer-links">
+        <a href="https://github.com/shubhamthakur143" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://linkedin.com/in/shubham-thakur-a73476368" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://duoops.com" target="_blank" rel="noopener noreferrer">DuoOps ↗</a>
+      </div>
+    </div>
+  </aside>
 
   <main id="main-content">
     <!-- Hero Showcase Section -->

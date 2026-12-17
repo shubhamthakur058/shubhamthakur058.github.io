@@ -35,17 +35,39 @@
   }
 
   /* -------------------------------------------------------------
-     2. Mobile Navigation & Active Section Spy
+     2. Left Side Drawer & Active Section Spy
   ------------------------------------------------------------- */
-  if (menuToggle && navLinks) {
+  const sideDrawer = document.getElementById('sideDrawer');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+
+  function setDrawerOpen(open) {
+    if (!sideDrawer || !menuToggle) return;
+    sideDrawer.classList.toggle('is-open', open);
+    sideDrawer.setAttribute('aria-hidden', String(!open));
+    menuToggle.setAttribute('aria-expanded', String(open));
+    if (drawerBackdrop) drawerBackdrop.hidden = !open;
+  }
+
+  if (menuToggle && sideDrawer) {
     menuToggle.addEventListener('click', () => {
-      const open = navLinks.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', String(open));
+      const next = !sideDrawer.classList.contains('is-open');
+      setDrawerOpen(next);
     });
-    navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('is-open');
-        menuToggle.setAttribute('aria-expanded', 'false');
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => setDrawerOpen(false));
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sideDrawer.classList.contains('is-open')) setDrawerOpen(false);
+    });
+    sideDrawer.querySelectorAll('#drawerNav a').forEach((link) => {
+      link.addEventListener('click', () => setDrawerOpen(false));
+    });
+    sideDrawer.querySelectorAll('[data-drawer-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-drawer-action');
+        setDrawerOpen(false);
+        if (action === 'deploy') document.getElementById('deployBtn')?.click();
+        if (action === 'incident') document.getElementById('simulateIncidentBtn')?.click();
       });
     });
   }
@@ -60,7 +82,7 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const id = entry.target.id;
-          document.querySelectorAll('#navLinks a').forEach((a) => {
+          document.querySelectorAll('#navLinks a, #drawerNav a').forEach((a) => {
             a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`);
           });
         });
@@ -76,6 +98,7 @@
   const resumeBtns = [
     document.getElementById('navResumeBtn'),
     document.getElementById('downloadResumeBtn'),
+    document.getElementById('drawerResumeBtn'),
   ].filter(Boolean);
 
   fetch('assets/Shubham_Thakur_Resume.pdf', { method: 'HEAD' })
@@ -943,7 +966,7 @@
         function animate(now) {
           rafId = 0;
           if (!state.inViewport || document.hidden) return;
-          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
           lastTime = now;
           waveT += dt;
 
@@ -981,7 +1004,8 @@
 
           // Ambient data packets
           ambientPackets.forEach((pkt) => {
-            const u = (waveT * 0.24 + pkt.offset) % 1;
+            const rawU = (waveT * 0.24 + pkt.offset) % 1;
+            const u = Math.max(0.001, Math.min(0.999, rawU < 0 ? rawU + 1 : rawU));
             pkt.mesh.position.copy(pipelineCurve.getPointAt(u));
           });
 
@@ -989,7 +1013,8 @@
           if (state.deploying) {
             state.deployProgress = Math.min(1, state.deployProgress + dt * 0.42);
             deployPacket.visible = true;
-            deployPacket.position.copy(pipelineCurve.getPointAt(state.deployProgress));
+            const deployU = Math.max(0.001, Math.min(0.999, state.deployProgress));
+            deployPacket.position.copy(pipelineCurve.getPointAt(deployU));
             const canaryScale = state.deployProgress > 0.55
               ? Math.min(1, 0.4 + ((state.deployProgress - 0.55) / 0.35) * 0.6)
               : 0.4;
