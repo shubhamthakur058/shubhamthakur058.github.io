@@ -292,11 +292,12 @@
   function positionGlassPanels(focusIdx) {
     glassPanels.forEach((panel, idx) => {
       const offset = idx - focusIdx;
-      const tx = offset * 238;
-      const tz = -Math.abs(offset) * 115;
-      const ry = Math.max(-24, Math.min(24, -offset * 8));
-      const op = Math.max(0.28, 1 - Math.abs(offset) * 0.24);
+      const tx = offset * 226;
+      const tz = Math.max(2, 42 - Math.abs(offset) * 10);
+      const ry = Math.max(-18, Math.min(18, -offset * 6));
+      const op = Math.max(0.45, 1 - Math.abs(offset) * 0.16);
       panel.style.transform = `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg)`;
+      panel.style.zIndex = String(10 - Math.abs(offset));
       panel.style.opacity = String(op);
       panel.classList.toggle('is-active', idx === focusIdx);
     });
