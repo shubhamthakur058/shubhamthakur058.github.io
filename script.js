@@ -152,6 +152,20 @@
     });
   }
 
+  // Optional background demo switcher (?bg=1, ?bg=2, ?bg=3)
+  const bgParam = new URLSearchParams(window.location.search).get('bg');
+  if (bgParam && ['1', '2', '3'].includes(bgParam)) {
+    const applyDemoBg = () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const overlay = isLight
+        ? 'linear-gradient(180deg, rgba(249, 248, 246, 0.88) 0%, rgba(249, 248, 246, 0.92) 50%, rgba(249, 248, 246, 0.94) 100%)'
+        : 'linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.84) 50%, rgba(8, 8, 8, 0.88) 100%)';
+      document.body.style.backgroundImage = `${overlay}, url("assets/bg-demo-${bgParam}.jpg")`;
+    };
+    applyDemoBg();
+    document.getElementById('themeToggle')?.addEventListener('click', () => setTimeout(applyDemoBg, 0));
+  }
+
   // Custom Champagne Gold circle cursor (desktop fine-pointer only)
   const cursorRing = document.getElementById('cursorRing');
   const cursorDot = document.getElementById('cursorDot');
@@ -700,25 +714,6 @@
             el.textContent = originalText;
           },
         });
-      });
-    }
-
-    // DuoOps 6-stage scroll-linked progression (desktop)
-    const duoStageSection = document.getElementById('duoDepthStage');
-    if (duoStageSection && !isMobileViewport && duoStageOrder?.length && typeof selectDuoStage === 'function') {
-      let lastScrollStage = -1;
-      ScrollTrigger.create({
-        trigger: duoStageSection,
-        start: 'top 78%',
-        end: 'bottom 28%',
-        scrub: true,
-        onUpdate: (self) => {
-          const idx = Math.min(duoStageOrder.length - 1, Math.floor(self.progress * duoStageOrder.length));
-          if (idx !== lastScrollStage) {
-            lastScrollStage = idx;
-            selectDuoStage(idx, false);
-          }
-        },
       });
     }
 
