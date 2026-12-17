@@ -1150,20 +1150,23 @@ html[data-theme="light"] .terminal-bar {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(28px, 3.2vw, 44px);
+  gap: clamp(38px, 4.2vw, 60px);
 }
 
 .about-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
 }
 
 .about-intro {
-  font-size: 0.96rem;
-  line-height: 1.55;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
 }
 
 .about-bullets {
@@ -1171,9 +1174,14 @@ html[data-theme="light"] .terminal-bar {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   font-size: 0.9rem;
+  line-height: 1.55;
   color: var(--muted);
+}
+
+.about-bullets li::marker {
+  color: var(--gold);
 }
 
 .about-bullets li strong,
@@ -1207,27 +1215,36 @@ html[data-theme="light"] .terminal-bar {
   margin-bottom: 14px;
 }
 
+.about-portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .about-portrait-card {
   margin: 0;
   width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--card);
-  border: 1px solid rgba(245, 158, 11, 0.42);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
 }
 
 .about-portrait-img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   object-fit: cover;
   object-position: center 14%;
 }
 
 .about-portrait-cap {
   padding: 12px 14px;
-  border-top: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 4px;
