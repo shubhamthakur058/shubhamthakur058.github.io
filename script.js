@@ -1273,7 +1273,7 @@
         const { OutputPass } = await import('three/addons/postprocessing/OutputPass.js');
 
         const isMobile = window.innerWidth < 768;
-        if (modeLabel) modeLabel.textContent = isMobile ? 'Three.js 3D (Lite)' : 'Three.js 3D';
+        if (modeLabel) modeLabel.textContent = '';
 
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(state.isLight ? 0xece9e2 : 0x080808, 0.036);
